@@ -693,6 +693,9 @@ Zalo Bot HACS:
 https://github.com/khaisilk1910/zalo-bot-hacs
 ```
 
+Conversational Assistant: [Conversational Assistant](https://github.com/khaisilk1910/zalo-bot-hacs)
+
+
 ## Phát hành bản cập nhật qua HACS
 
 Repository dùng GitHub Release asset `zalo_bot.zip`. HACS sẽ giải nén asset này trực tiếp vào `/config/custom_components/zalo_bot`, vì vậy `manifest.json` và `__init__.py` nằm ngay ở root của ZIP phát hành.
