@@ -681,19 +681,11 @@ Chỉ nên publish release sau khi các workflow validation đều thành công.
 
 ## Liên kết
 
-Zalo Bot Server:
+- Zalo Bot Server: [Zalo Bot Server](https://github.com/khaisilk1910/zalo-bot-server)
 
-```text
-https://github.com/khaisilk1910/zalo-bot-server
-```
+- Zalo Bot HACS: [Zalo Bot HACS](https://github.com/khaisilk1910/zalo-bot-hacs)
 
-Zalo Bot HACS:
-
-```text
-https://github.com/khaisilk1910/zalo-bot-hacs
-```
-
-Conversational Assistant: [Conversational Assistant](https://github.com/khaisilk1910/zalo-bot-hacs)
+- Conversational Assistant: [Conversational Assistant](https://github.com/khaisilk1910/zalo-bot-hacs)
 
 
 ## Phát hành bản cập nhật qua HACS
