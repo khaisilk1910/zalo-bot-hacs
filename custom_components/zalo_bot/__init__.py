@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
 import threading
 import time
+import uuid
 from urllib.parse import urlsplit
 from collections.abc import Callable
 from typing import Any
@@ -30,6 +32,7 @@ from . import (
     user_features,
 )
 
+from .diagnostics import log_event, payload_summary, safe_text
 from .helpers import normalize_zalo_json_payload
 
 from .const import (
@@ -185,12 +188,21 @@ class TimeoutSession(requests.Session):
             if not force and self._authenticated_at and now - self._authenticated_at < self._auth_ttl:
                 return
 
-            resp = super().request(
-                "POST",
-                f"{self.server}/api/login",
-                json={"username": self.username, "password": self.password},
-                timeout=(3.0, 8.0),
-            )
+            auth_start = time.monotonic()
+            log_event(logging.DEBUG, 'auth.login_start')
+            try:
+                resp = super().request(
+                    "POST",
+                    f"{self.server}/api/login",
+                    json={"username": self.username, "password": self.password},
+                    timeout=(3.0, 8.0),
+                )
+            except requests.RequestException as err:
+                log_event(logging.ERROR, 'auth.transport_failed', error_type=type(err).__name__, error=safe_text(err))
+                raise
+            log_event(logging.DEBUG if resp.status_code == 200 else logging.WARNING,
+                      'auth.http_response', http_status=resp.status_code,
+                      duration_ms=round((time.monotonic() - auth_start) * 1000))
             try:
                 data = resp.json()
             except ValueError as err:
@@ -205,6 +217,7 @@ class TimeoutSession(requests.Session):
                     f"{data.get('message') or data.get('error') or 'unknown error'}"
                 )
             self._authenticated_at = time.monotonic()
+            log_event(logging.INFO, 'auth.login_success', duration_ms=round((time.monotonic() - auth_start) * 1000))
 
     def request(self, method, url, **kwargs):
         """Serialize cookie/session access from concurrent executor workers.
@@ -213,8 +226,51 @@ class TimeoutSession(requests.Session):
         Zalo service calls. Use a reentrant lock so authenticate() may execute
         inside this critical section without deadlock.
         """
-        with self._auth_lock:
-            return self._request_locked(method, url, **kwargs)
+        request_id = str(uuid.uuid4())
+        headers = dict(kwargs.get('headers') or {})
+        headers['X-Request-ID'] = request_id
+        kwargs['headers'] = headers
+        path = urlsplit(str(url)).path
+        details = payload_summary(kwargs.get('json'))
+        start = time.monotonic()
+        log_event(logging.DEBUG, 'http.request', request_id=request_id, method=method, path=path, **details)
+        try:
+            with self._auth_lock:
+                response = self._request_locked(method, url, **kwargs)
+        except requests.HTTPError as err:
+            response = err.response
+            body = {}
+            try:
+                candidate = response.json() if response is not None else None
+                if isinstance(candidate, dict):
+                    body = candidate
+            except ValueError:
+                pass
+            log_event(logging.ERROR, 'http.failed', request_id=request_id,
+                      server_request_id=(getattr(response, 'headers', {}).get('X-Request-ID') if response is not None else None),
+                      method=method, path=path,
+                      http_status=(response.status_code if response is not None else None),
+                      code=body.get('code'), sdk_code=body.get('sdkCode'),
+                      retryable=body.get('retryable'), delivery_status=body.get('deliveryStatus'),
+                      error=safe_text(body.get('error') or str(err)),
+                      duration_ms=round((time.monotonic() - start) * 1000), **details)
+            raise
+        except (requests.RequestException, ConnectionError, TimeoutError) as err:
+            log_event(logging.ERROR, 'http.transport_failed', request_id=request_id,
+                      method=method, path=path, error_type=type(err).__name__,
+                      error=safe_text(err), duration_ms=round((time.monotonic() - start) * 1000), **details)
+            raise
+        except Exception as err:
+            log_event(logging.ERROR, 'http.internal_failed', request_id=request_id,
+                      method=method, path=path, error_type=type(err).__name__, error=safe_text(err),
+                      duration_ms=round((time.monotonic() - start) * 1000))
+            raise
+        elapsed = round((time.monotonic() - start) * 1000)
+        log_event(logging.INFO if elapsed >= 3000 else logging.DEBUG,
+                  'http.completed', request_id=request_id, method=method, path=path,
+                  server_request_id=getattr(response, 'headers', {}).get('X-Request-ID'),
+                  http_status=response.status_code, duration_ms=elapsed, slow=elapsed >= 3000, **details)
+        return response
 
     def close(self) -> None:
         """Close connection pools after any in-flight executor action completes."""
@@ -393,7 +449,7 @@ def get_device_info() -> DeviceInfo:
         name="Zalo Bot",
         manufacturer="Smarthome Black",
         model="Zalo Bot",
-        sw_version="2026.10.09.3",
+        sw_version="2026.10.09.4",
     )
 
 
@@ -407,6 +463,7 @@ def _zalo_login() -> None:
 def _make_service_handler(
     hass: HomeAssistant,
     handler: Callable[..., Any],
+    service_name: str,
 ) -> Callable[[ServiceCall], Any]:
     """Wrap a feature service so services can be registered in async_setup."""
 
@@ -416,24 +473,46 @@ def _make_service_handler(
                 "Zalo Bot chưa có config entry đang hoạt động. "
                 "Hãy cấu hình hoặc tải lại integration Zalo Bot."
             )
+        start = time.monotonic()
+        log_event(logging.DEBUG, 'service.start', service=service_name, **payload_summary(call.data))
         try:
             result = await handler(hass, call, _zalo_login)
-        except HomeAssistantError:
+        except HomeAssistantError as err:
+            log_event(logging.ERROR, 'service.failed', service=service_name,
+                      error_type=type(err).__name__, error=safe_text(err),
+                      duration_ms=round((time.monotonic() - start) * 1000))
             raise
         except (requests.RequestException, ConnectionError, TimeoutError) as err:
+            log_event(logging.ERROR, 'service.transport_failed', service=service_name,
+                      error_type=type(err).__name__, error=safe_text(err),
+                      duration_ms=round((time.monotonic() - start) * 1000))
             raise HomeAssistantError(f"Không thể giao tiếp với Zalo Server: {err}") from err
+        except Exception as err:
+            log_event(logging.ERROR, 'service.internal_failed', service=service_name,
+                      error_type=type(err).__name__, error=safe_text(err),
+                      duration_ms=round((time.monotonic() - start) * 1000))
+            raise
 
         # Feature modules preserve legacy behavior by returning {"error": ...}.
         # Surface that as a real HA action failure so automations can react.
         if isinstance(result, dict):
             if result.get("error"):
+                log_event(logging.ERROR, 'service.result_error', service=service_name,
+                          status=result.get('status'), error=safe_text(result.get('error')),
+                          duration_ms=round((time.monotonic() - start) * 1000))
                 if result.get("status") in (400, 404, 409, 422):
                     raise ServiceValidationError(str(result["error"]))
                 raise HomeAssistantError(str(result["error"]))
             if result.get("success") is False:
+                log_event(logging.ERROR, 'service.result_failed', service=service_name,
+                          error=safe_text(result.get('message')),
+                          duration_ms=round((time.monotonic() - start) * 1000))
                 raise HomeAssistantError(
                     str(result.get("message") or "Zalo Server báo thao tác thất bại")
                 )
+        log_event(logging.DEBUG, 'service.completed', service=service_name,
+                  duration_ms=round((time.monotonic() - start) * 1000),
+                  result_status=(result.get('deliveryStatus') or result.get('status') if isinstance(result, dict) else None))
         return result if call.return_response else None
 
     return _handle
@@ -449,7 +528,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
         hass.services.async_register(
             DOMAIN,
             service_name,
-            _make_service_handler(hass, handler),
+            _make_service_handler(hass, handler, service_name),
             schema=schema,
             supports_response=SupportsResponse.OPTIONAL,
         )
@@ -498,6 +577,8 @@ async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
     quickmsg_features.set_globals(session, zalo_server)
     login_qr_service.set_globals(session, zalo_server)
 
+    log_event(logging.INFO, 'integration.setup', entry_id_hash=hashlib.sha256(entry.entry_id.encode()).hexdigest()[:12],
+              server_host=urlsplit(zalo_server).hostname, network_wait=False)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     device_registry = dr.async_get(hass)
@@ -521,6 +602,7 @@ async def _async_update_listener(hass: HomeAssistant, entry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry) -> bool:
     """Unload a config entry without removing globally registered services."""
+    log_event(logging.INFO, 'integration.unload_start')
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
@@ -533,4 +615,5 @@ async def async_unload_entry(hass: HomeAssistant, entry) -> bool:
         _admin_user = None
         _admin_pass = None
 
+    log_event(logging.INFO, 'integration.unload_complete', success=unload_ok)
     return unload_ok

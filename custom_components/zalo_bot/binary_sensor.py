@@ -16,6 +16,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 
+from .diagnostics import log_event, safe_text
 from . import get_device_info
 from .const import CONF_PASSWORD, CONF_USERNAME, CONF_ZALO_SERVER, DOMAIN
 
@@ -78,6 +79,7 @@ class ZaloLoginCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.data = {"logged_in": False, "total": 0, "accounts": []}
         self.server_reachable = False
         self.login_success = False
+        self._previous_status: tuple[bool, bool] | None = None
 
     async def _async_login(self) -> bool:
         try:
@@ -113,10 +115,12 @@ class ZaloLoginCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Refresh server reachability and logged-in Zalo account summary."""
         self.server_reachable = await self._async_server_health()
         if not self.server_reachable:
+            self._log_connectivity()
             self.login_success = False
             return {"logged_in": False, "total": 0, "accounts": []}
 
         if not self.login_success and not await self._async_login():
+            self._log_connectivity()
             return {"logged_in": False, "total": 0, "accounts": []}
 
         try:
@@ -142,6 +146,7 @@ class ZaloLoginCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
             if response.get("success"):
                 total = response.get("total", 0)
+                self._log_connectivity()
                 return {
                     "logged_in": total > 0,
                     "total": total,
@@ -152,7 +157,15 @@ class ZaloLoginCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # while marking account status unavailable/off for this cycle.
             _LOGGER.debug("Không thể cập nhật /api/accounts", exc_info=True)
 
+        self._log_connectivity()
         return {"logged_in": False, "total": 0, "accounts": []}
+
+    def _log_connectivity(self) -> None:
+        status = (self.server_reachable, self.login_success)
+        if status != self._previous_status:
+            self._previous_status = status
+            log_event(logging.INFO if all(status) else logging.WARNING,
+                      'connectivity.changed', server_reachable=status[0], authenticated=status[1])
 
 
 class ZaloLoginBinarySensor(CoordinatorEntity, BinarySensorEntity):
