@@ -22,7 +22,7 @@ send_message:
     type:
       description: 'Loại gửi: 0=user, 1=group (mặc định 0)'
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -37,7 +37,7 @@ send_message:
         select:
           options:
           - label: Không hẹn thu hồi
-            value: off
+            value: 'off'
           - label: 1 phút
             value: 1m
           - label: 5 phút
@@ -89,7 +89,7 @@ send_file:
     type:
       description: 'Loại gửi: 0=user, 1=group (mặc định 0)'
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -104,7 +104,7 @@ send_file:
         select:
           options:
           - label: Không hẹn thu hồi
-            value: off
+            value: 'off'
           - label: 1 phút
             value: 1m
           - label: 5 phút
@@ -151,7 +151,7 @@ send_image:
     type:
       description: 'Loại gửi: 0=user, 1=group (mặc định 0)'
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -166,7 +166,7 @@ send_image:
         select:
           options:
           - label: Không hẹn thu hồi
-            value: off
+            value: 'off'
           - label: 1 phút
             value: 1m
           - label: 5 phút
@@ -380,7 +380,7 @@ send_image_to_user:
         select:
           options:
           - label: Không hẹn thu hồi
-            value: off
+            value: 'off'
           - label: 1 phút
             value: 1m
           - label: 5 phút
@@ -428,7 +428,7 @@ send_images_to_user:
         select:
           options:
           - label: Không hẹn thu hồi
-            value: off
+            value: 'off'
           - label: 1 phút
             value: 1m
           - label: 5 phút
@@ -476,7 +476,7 @@ send_image_to_group:
         select:
           options:
           - label: Không hẹn thu hồi
-            value: off
+            value: 'off'
           - label: 1 phút
             value: 1m
           - label: 5 phút
@@ -524,7 +524,7 @@ send_images_to_group:
         select:
           options:
           - label: Không hẹn thu hồi
-            value: off
+            value: 'off'
           - label: 1 phút
             value: 1m
           - label: 5 phút
@@ -687,7 +687,7 @@ send_sticker:
     type:
       description: 'Loại gửi: 0=user, 1=group (mặc định 0)'
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -725,7 +725,7 @@ undo_message:
     type:
       description: 'Loại tin nhắn: 0=user, 1=group (mặc định 0)'
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -763,7 +763,7 @@ create_reminder:
     type:
       description: 'Loại nhắc nhở: 0=user, 1=group (mặc định 0)'
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -795,7 +795,7 @@ remove_reminder:
     type:
       description: 'Loại nhắc nhở: 0=user, 1=group (mặc định 0)'
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -869,7 +869,7 @@ send_voice:
     type:
       description: 'Loại gửi: 0=user, 1=group (mặc định 0)'
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -884,7 +884,7 @@ send_voice:
         select:
           options:
           - label: Không hẹn thu hồi
-            value: off
+            value: 'off'
           - label: 1 phút
             value: 1m
           - label: 5 phút
@@ -1190,7 +1190,7 @@ update_profile:
     gender:
       description: Giới tính
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -1879,7 +1879,7 @@ send_video:
     type:
       description: 'Loại gửi: 0=user, 1=group (mặc định 0)'
       example: 0
-      default: 0
+      default: '0'
       selector:
         select:
           options:
@@ -1900,7 +1900,7 @@ send_video:
         select:
           options:
           - label: Không hẹn thu hồi
-            value: off
+            value: 'off'
           - label: 1 phút
             value: 1m
           - label: 5 phút

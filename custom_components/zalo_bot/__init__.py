@@ -449,7 +449,7 @@ def get_device_info() -> DeviceInfo:
         name="Zalo Bot",
         manufacturer="Smarthome Black",
         model="Zalo Bot",
-        sw_version="2026.10.09.4",
+        sw_version="2026.10.09.1800",
     )
 
 
