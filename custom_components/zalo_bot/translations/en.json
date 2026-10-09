@@ -1733,6 +1733,20 @@
       "name": "Get Login Qr",
       "description": "Run the Zalo Bot action “Get Login Qr” through Zalo Server.",
       "fields": {}
+    },
+    "get_scheduled_recalls": {
+      "name": "Get scheduled message recalls",
+      "description": "List scheduled message recalls and their status on Zalo Server.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Optional account filter."
+        },
+        "limit": {
+          "name": "Maximum results",
+          "description": "Maximum number of schedules to list."
+        }
+      }
     }
   }
 }

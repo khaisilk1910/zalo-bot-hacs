@@ -1733,6 +1733,20 @@
       "name": "Lấy mã QR đăng nhập Zalo từ server và hiển thị lên thông báo",
       "description": "Lấy mã QR đăng nhập Zalo từ server và hiển thị lên thông báo.",
       "fields": {}
+    },
+    "get_scheduled_recalls": {
+      "name": "Xem lịch thu hồi tin nhắn",
+      "description": "Liệt kê và kiểm tra trạng thái thu hồi tin nhắn đã lên lịch trên Zalo Server.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Lọc lịch theo tài khoản, có thể bỏ trống."
+        },
+        "limit": {
+          "name": "Số lịch tối đa",
+          "description": "Số lượng mục cần liệt kê."
+        }
+      }
     }
   }
 }
