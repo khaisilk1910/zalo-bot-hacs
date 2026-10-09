@@ -31,67 +31,29 @@ send_message:
           - label: Group
             value: '1'
     ttl:
-      description: TTL tự xóa của từng tin nhắn. zca-js nhận milliseconds; UI hỗ trợ 1-24 giờ và các mốc ngày. Không thay đổi Auto Delete của cả cuộc trò chuyện.
+      description: Hẹn thu hồi tin nhắn qua Zalo Server (best-effort). Zalo chỉ cho thu hồi trong 1 giờ; 1h được chạy trước 1 phút. Không phải TTL tự xóa gốc. Xem trạng thái messageTtl trong phản hồi; Auto Delete cuộc trò chuyện là chức năng riêng.
       required: false
       selector:
         select:
           options:
-          - label: Không tự xóa
-            value: 'off'
-          - label: 1 giờ
+          - label: Không hẹn thu hồi
+            value: off
+          - label: 1 phút
+            value: 1m
+          - label: 5 phút
+            value: 5m
+          - label: 10 phút
+            value: 10m
+          - label: 15 phút
+            value: 15m
+          - label: 30 phút
+            value: 30m
+          - label: 45 phút
+            value: 45m
+          - label: 59 phút
+            value: 59m
+          - label: 1 giờ (chạy trước 1 phút)
             value: 1h
-          - label: 2 giờ
-            value: 2h
-          - label: 3 giờ
-            value: 3h
-          - label: 4 giờ
-            value: 4h
-          - label: 5 giờ
-            value: 5h
-          - label: 6 giờ
-            value: 6h
-          - label: 7 giờ
-            value: 7h
-          - label: 8 giờ
-            value: 8h
-          - label: 9 giờ
-            value: 9h
-          - label: 10 giờ
-            value: 10h
-          - label: 11 giờ
-            value: 11h
-          - label: 12 giờ
-            value: 12h
-          - label: 13 giờ
-            value: 13h
-          - label: 14 giờ
-            value: 14h
-          - label: 15 giờ
-            value: 15h
-          - label: 16 giờ
-            value: 16h
-          - label: 17 giờ
-            value: 17h
-          - label: 18 giờ
-            value: 18h
-          - label: 19 giờ
-            value: 19h
-          - label: 20 giờ
-            value: 20h
-          - label: 21 giờ
-            value: 21h
-          - label: 22 giờ
-            value: 22h
-          - label: 23 giờ
-            value: 23h
-          - label: 24 giờ
-            value: 24h
-          - label: 1 ngày
-            value: 1d
-          - label: 7 ngày
-            value: 7d
-          - label: 14 ngày
-            value: 14d
     quote:
       description: 'Trích dẫn trả lời tin nhắn (cần có 2 trường bắt buộc: content và uidFrom)'
       required: false
@@ -136,67 +98,29 @@ send_file:
           - label: Group
             value: '1'
     ttl:
-      description: TTL tự xóa của từng tin nhắn. zca-js nhận milliseconds; UI hỗ trợ 1-24 giờ và các mốc ngày. Không thay đổi Auto Delete của cả cuộc trò chuyện.
+      description: Hẹn thu hồi tin nhắn qua Zalo Server (best-effort). Zalo chỉ cho thu hồi trong 1 giờ; 1h được chạy trước 1 phút. Không phải TTL tự xóa gốc. Xem trạng thái messageTtl trong phản hồi; Auto Delete cuộc trò chuyện là chức năng riêng.
       required: false
       selector:
         select:
           options:
-          - label: Không tự xóa
-            value: 'off'
-          - label: 1 giờ
+          - label: Không hẹn thu hồi
+            value: off
+          - label: 1 phút
+            value: 1m
+          - label: 5 phút
+            value: 5m
+          - label: 10 phút
+            value: 10m
+          - label: 15 phút
+            value: 15m
+          - label: 30 phút
+            value: 30m
+          - label: 45 phút
+            value: 45m
+          - label: 59 phút
+            value: 59m
+          - label: 1 giờ (chạy trước 1 phút)
             value: 1h
-          - label: 2 giờ
-            value: 2h
-          - label: 3 giờ
-            value: 3h
-          - label: 4 giờ
-            value: 4h
-          - label: 5 giờ
-            value: 5h
-          - label: 6 giờ
-            value: 6h
-          - label: 7 giờ
-            value: 7h
-          - label: 8 giờ
-            value: 8h
-          - label: 9 giờ
-            value: 9h
-          - label: 10 giờ
-            value: 10h
-          - label: 11 giờ
-            value: 11h
-          - label: 12 giờ
-            value: 12h
-          - label: 13 giờ
-            value: 13h
-          - label: 14 giờ
-            value: 14h
-          - label: 15 giờ
-            value: 15h
-          - label: 16 giờ
-            value: 16h
-          - label: 17 giờ
-            value: 17h
-          - label: 18 giờ
-            value: 18h
-          - label: 19 giờ
-            value: 19h
-          - label: 20 giờ
-            value: 20h
-          - label: 21 giờ
-            value: 21h
-          - label: 22 giờ
-            value: 22h
-          - label: 23 giờ
-            value: 23h
-          - label: 24 giờ
-            value: 24h
-          - label: 1 ngày
-            value: 1d
-          - label: 7 ngày
-            value: 7d
-          - label: 14 ngày
-            value: 14d
 send_image:
   description: Gửi ảnh Zalo
   fields:
@@ -236,67 +160,29 @@ send_image:
           - label: Group
             value: '1'
     ttl:
-      description: TTL tự xóa của từng tin nhắn. zca-js nhận milliseconds; UI hỗ trợ 1-24 giờ và các mốc ngày. Không thay đổi Auto Delete của cả cuộc trò chuyện.
+      description: Hẹn thu hồi tin nhắn qua Zalo Server (best-effort). Zalo chỉ cho thu hồi trong 1 giờ; 1h được chạy trước 1 phút. Không phải TTL tự xóa gốc. Xem trạng thái messageTtl trong phản hồi; Auto Delete cuộc trò chuyện là chức năng riêng.
       required: false
       selector:
         select:
           options:
-          - label: Không tự xóa
-            value: 'off'
-          - label: 1 giờ
+          - label: Không hẹn thu hồi
+            value: off
+          - label: 1 phút
+            value: 1m
+          - label: 5 phút
+            value: 5m
+          - label: 10 phút
+            value: 10m
+          - label: 15 phút
+            value: 15m
+          - label: 30 phút
+            value: 30m
+          - label: 45 phút
+            value: 45m
+          - label: 59 phút
+            value: 59m
+          - label: 1 giờ (chạy trước 1 phút)
             value: 1h
-          - label: 2 giờ
-            value: 2h
-          - label: 3 giờ
-            value: 3h
-          - label: 4 giờ
-            value: 4h
-          - label: 5 giờ
-            value: 5h
-          - label: 6 giờ
-            value: 6h
-          - label: 7 giờ
-            value: 7h
-          - label: 8 giờ
-            value: 8h
-          - label: 9 giờ
-            value: 9h
-          - label: 10 giờ
-            value: 10h
-          - label: 11 giờ
-            value: 11h
-          - label: 12 giờ
-            value: 12h
-          - label: 13 giờ
-            value: 13h
-          - label: 14 giờ
-            value: 14h
-          - label: 15 giờ
-            value: 15h
-          - label: 16 giờ
-            value: 16h
-          - label: 17 giờ
-            value: 17h
-          - label: 18 giờ
-            value: 18h
-          - label: 19 giờ
-            value: 19h
-          - label: 20 giờ
-            value: 20h
-          - label: 21 giờ
-            value: 21h
-          - label: 22 giờ
-            value: 22h
-          - label: 23 giờ
-            value: 23h
-          - label: 24 giờ
-            value: 24h
-          - label: 1 ngày
-            value: 1d
-          - label: 7 ngày
-            value: 7d
-          - label: 14 ngày
-            value: 14d
 get_logged_accounts:
   description: Lấy danh sách tài khoản Zalo đã login
   fields: {}
@@ -488,67 +374,29 @@ send_image_to_user:
       selector:
         text: {}
     ttl:
-      description: TTL tự xóa của từng tin nhắn. zca-js nhận milliseconds; UI hỗ trợ 1-24 giờ và các mốc ngày. Không thay đổi Auto Delete của cả cuộc trò chuyện.
+      description: Hẹn thu hồi tin nhắn qua Zalo Server (best-effort). Zalo chỉ cho thu hồi trong 1 giờ; 1h được chạy trước 1 phút. Không phải TTL tự xóa gốc. Xem trạng thái messageTtl trong phản hồi; Auto Delete cuộc trò chuyện là chức năng riêng.
       required: false
       selector:
         select:
           options:
-          - label: Không tự xóa
-            value: 'off'
-          - label: 1 giờ
+          - label: Không hẹn thu hồi
+            value: off
+          - label: 1 phút
+            value: 1m
+          - label: 5 phút
+            value: 5m
+          - label: 10 phút
+            value: 10m
+          - label: 15 phút
+            value: 15m
+          - label: 30 phút
+            value: 30m
+          - label: 45 phút
+            value: 45m
+          - label: 59 phút
+            value: 59m
+          - label: 1 giờ (chạy trước 1 phút)
             value: 1h
-          - label: 2 giờ
-            value: 2h
-          - label: 3 giờ
-            value: 3h
-          - label: 4 giờ
-            value: 4h
-          - label: 5 giờ
-            value: 5h
-          - label: 6 giờ
-            value: 6h
-          - label: 7 giờ
-            value: 7h
-          - label: 8 giờ
-            value: 8h
-          - label: 9 giờ
-            value: 9h
-          - label: 10 giờ
-            value: 10h
-          - label: 11 giờ
-            value: 11h
-          - label: 12 giờ
-            value: 12h
-          - label: 13 giờ
-            value: 13h
-          - label: 14 giờ
-            value: 14h
-          - label: 15 giờ
-            value: 15h
-          - label: 16 giờ
-            value: 16h
-          - label: 17 giờ
-            value: 17h
-          - label: 18 giờ
-            value: 18h
-          - label: 19 giờ
-            value: 19h
-          - label: 20 giờ
-            value: 20h
-          - label: 21 giờ
-            value: 21h
-          - label: 22 giờ
-            value: 22h
-          - label: 23 giờ
-            value: 23h
-          - label: 24 giờ
-            value: 24h
-          - label: 1 ngày
-            value: 1d
-          - label: 7 ngày
-            value: 7d
-          - label: 14 ngày
-            value: 14d
 send_images_to_user:
   description: Gửi nhiều ảnh đến user
   fields:
@@ -574,67 +422,29 @@ send_images_to_user:
       selector:
         text: {}
     ttl:
-      description: TTL tự xóa của từng tin nhắn. zca-js nhận milliseconds; UI hỗ trợ 1-24 giờ và các mốc ngày. Không thay đổi Auto Delete của cả cuộc trò chuyện.
+      description: Hẹn thu hồi tin nhắn qua Zalo Server (best-effort). Zalo chỉ cho thu hồi trong 1 giờ; 1h được chạy trước 1 phút. Không phải TTL tự xóa gốc. Xem trạng thái messageTtl trong phản hồi; Auto Delete cuộc trò chuyện là chức năng riêng.
       required: false
       selector:
         select:
           options:
-          - label: Không tự xóa
-            value: 'off'
-          - label: 1 giờ
+          - label: Không hẹn thu hồi
+            value: off
+          - label: 1 phút
+            value: 1m
+          - label: 5 phút
+            value: 5m
+          - label: 10 phút
+            value: 10m
+          - label: 15 phút
+            value: 15m
+          - label: 30 phút
+            value: 30m
+          - label: 45 phút
+            value: 45m
+          - label: 59 phút
+            value: 59m
+          - label: 1 giờ (chạy trước 1 phút)
             value: 1h
-          - label: 2 giờ
-            value: 2h
-          - label: 3 giờ
-            value: 3h
-          - label: 4 giờ
-            value: 4h
-          - label: 5 giờ
-            value: 5h
-          - label: 6 giờ
-            value: 6h
-          - label: 7 giờ
-            value: 7h
-          - label: 8 giờ
-            value: 8h
-          - label: 9 giờ
-            value: 9h
-          - label: 10 giờ
-            value: 10h
-          - label: 11 giờ
-            value: 11h
-          - label: 12 giờ
-            value: 12h
-          - label: 13 giờ
-            value: 13h
-          - label: 14 giờ
-            value: 14h
-          - label: 15 giờ
-            value: 15h
-          - label: 16 giờ
-            value: 16h
-          - label: 17 giờ
-            value: 17h
-          - label: 18 giờ
-            value: 18h
-          - label: 19 giờ
-            value: 19h
-          - label: 20 giờ
-            value: 20h
-          - label: 21 giờ
-            value: 21h
-          - label: 22 giờ
-            value: 22h
-          - label: 23 giờ
-            value: 23h
-          - label: 24 giờ
-            value: 24h
-          - label: 1 ngày
-            value: 1d
-          - label: 7 ngày
-            value: 7d
-          - label: 14 ngày
-            value: 14d
 send_image_to_group:
   description: Gửi 1 ảnh đến group
   fields:
@@ -660,67 +470,29 @@ send_image_to_group:
       selector:
         text: {}
     ttl:
-      description: TTL tự xóa của từng tin nhắn. zca-js nhận milliseconds; UI hỗ trợ 1-24 giờ và các mốc ngày. Không thay đổi Auto Delete của cả cuộc trò chuyện.
+      description: Hẹn thu hồi tin nhắn qua Zalo Server (best-effort). Zalo chỉ cho thu hồi trong 1 giờ; 1h được chạy trước 1 phút. Không phải TTL tự xóa gốc. Xem trạng thái messageTtl trong phản hồi; Auto Delete cuộc trò chuyện là chức năng riêng.
       required: false
       selector:
         select:
           options:
-          - label: Không tự xóa
-            value: 'off'
-          - label: 1 giờ
+          - label: Không hẹn thu hồi
+            value: off
+          - label: 1 phút
+            value: 1m
+          - label: 5 phút
+            value: 5m
+          - label: 10 phút
+            value: 10m
+          - label: 15 phút
+            value: 15m
+          - label: 30 phút
+            value: 30m
+          - label: 45 phút
+            value: 45m
+          - label: 59 phút
+            value: 59m
+          - label: 1 giờ (chạy trước 1 phút)
             value: 1h
-          - label: 2 giờ
-            value: 2h
-          - label: 3 giờ
-            value: 3h
-          - label: 4 giờ
-            value: 4h
-          - label: 5 giờ
-            value: 5h
-          - label: 6 giờ
-            value: 6h
-          - label: 7 giờ
-            value: 7h
-          - label: 8 giờ
-            value: 8h
-          - label: 9 giờ
-            value: 9h
-          - label: 10 giờ
-            value: 10h
-          - label: 11 giờ
-            value: 11h
-          - label: 12 giờ
-            value: 12h
-          - label: 13 giờ
-            value: 13h
-          - label: 14 giờ
-            value: 14h
-          - label: 15 giờ
-            value: 15h
-          - label: 16 giờ
-            value: 16h
-          - label: 17 giờ
-            value: 17h
-          - label: 18 giờ
-            value: 18h
-          - label: 19 giờ
-            value: 19h
-          - label: 20 giờ
-            value: 20h
-          - label: 21 giờ
-            value: 21h
-          - label: 22 giờ
-            value: 22h
-          - label: 23 giờ
-            value: 23h
-          - label: 24 giờ
-            value: 24h
-          - label: 1 ngày
-            value: 1d
-          - label: 7 ngày
-            value: 7d
-          - label: 14 ngày
-            value: 14d
 send_images_to_group:
   description: Gửi nhiều ảnh đến group
   fields:
@@ -746,67 +518,29 @@ send_images_to_group:
       selector:
         text: {}
     ttl:
-      description: TTL tự xóa của từng tin nhắn. zca-js nhận milliseconds; UI hỗ trợ 1-24 giờ và các mốc ngày. Không thay đổi Auto Delete của cả cuộc trò chuyện.
+      description: Hẹn thu hồi tin nhắn qua Zalo Server (best-effort). Zalo chỉ cho thu hồi trong 1 giờ; 1h được chạy trước 1 phút. Không phải TTL tự xóa gốc. Xem trạng thái messageTtl trong phản hồi; Auto Delete cuộc trò chuyện là chức năng riêng.
       required: false
       selector:
         select:
           options:
-          - label: Không tự xóa
-            value: 'off'
-          - label: 1 giờ
+          - label: Không hẹn thu hồi
+            value: off
+          - label: 1 phút
+            value: 1m
+          - label: 5 phút
+            value: 5m
+          - label: 10 phút
+            value: 10m
+          - label: 15 phút
+            value: 15m
+          - label: 30 phút
+            value: 30m
+          - label: 45 phút
+            value: 45m
+          - label: 59 phút
+            value: 59m
+          - label: 1 giờ (chạy trước 1 phút)
             value: 1h
-          - label: 2 giờ
-            value: 2h
-          - label: 3 giờ
-            value: 3h
-          - label: 4 giờ
-            value: 4h
-          - label: 5 giờ
-            value: 5h
-          - label: 6 giờ
-            value: 6h
-          - label: 7 giờ
-            value: 7h
-          - label: 8 giờ
-            value: 8h
-          - label: 9 giờ
-            value: 9h
-          - label: 10 giờ
-            value: 10h
-          - label: 11 giờ
-            value: 11h
-          - label: 12 giờ
-            value: 12h
-          - label: 13 giờ
-            value: 13h
-          - label: 14 giờ
-            value: 14h
-          - label: 15 giờ
-            value: 15h
-          - label: 16 giờ
-            value: 16h
-          - label: 17 giờ
-            value: 17h
-          - label: 18 giờ
-            value: 18h
-          - label: 19 giờ
-            value: 19h
-          - label: 20 giờ
-            value: 20h
-          - label: 21 giờ
-            value: 21h
-          - label: 22 giờ
-            value: 22h
-          - label: 23 giờ
-            value: 23h
-          - label: 24 giờ
-            value: 24h
-          - label: 1 ngày
-            value: 1d
-          - label: 7 ngày
-            value: 7d
-          - label: 14 ngày
-            value: 14d
 get_account_webhooks:
   description: Lấy tất cả config webhook
   fields: {}
@@ -1144,67 +878,29 @@ send_voice:
           - label: Group
             value: '1'
     ttl:
-      description: TTL tự xóa của từng tin nhắn. zca-js nhận milliseconds; UI hỗ trợ 1-24 giờ và các mốc ngày. Không thay đổi Auto Delete của cả cuộc trò chuyện.
+      description: Hẹn thu hồi tin nhắn qua Zalo Server (best-effort). Zalo chỉ cho thu hồi trong 1 giờ; 1h được chạy trước 1 phút. Không phải TTL tự xóa gốc. Xem trạng thái messageTtl trong phản hồi; Auto Delete cuộc trò chuyện là chức năng riêng.
       required: false
       selector:
         select:
           options:
-          - label: Không tự xóa
-            value: 'off'
-          - label: 1 giờ
+          - label: Không hẹn thu hồi
+            value: off
+          - label: 1 phút
+            value: 1m
+          - label: 5 phút
+            value: 5m
+          - label: 10 phút
+            value: 10m
+          - label: 15 phút
+            value: 15m
+          - label: 30 phút
+            value: 30m
+          - label: 45 phút
+            value: 45m
+          - label: 59 phút
+            value: 59m
+          - label: 1 giờ (chạy trước 1 phút)
             value: 1h
-          - label: 2 giờ
-            value: 2h
-          - label: 3 giờ
-            value: 3h
-          - label: 4 giờ
-            value: 4h
-          - label: 5 giờ
-            value: 5h
-          - label: 6 giờ
-            value: 6h
-          - label: 7 giờ
-            value: 7h
-          - label: 8 giờ
-            value: 8h
-          - label: 9 giờ
-            value: 9h
-          - label: 10 giờ
-            value: 10h
-          - label: 11 giờ
-            value: 11h
-          - label: 12 giờ
-            value: 12h
-          - label: 13 giờ
-            value: 13h
-          - label: 14 giờ
-            value: 14h
-          - label: 15 giờ
-            value: 15h
-          - label: 16 giờ
-            value: 16h
-          - label: 17 giờ
-            value: 17h
-          - label: 18 giờ
-            value: 18h
-          - label: 19 giờ
-            value: 19h
-          - label: 20 giờ
-            value: 20h
-          - label: 21 giờ
-            value: 21h
-          - label: 22 giờ
-            value: 22h
-          - label: 23 giờ
-            value: 23h
-          - label: 24 giờ
-            value: 24h
-          - label: 1 ngày
-            value: 1d
-          - label: 7 ngày
-            value: 7d
-          - label: 14 ngày
-            value: 14d
 get_all_friends:
   description: Lấy danh sách tất cả bạn bè
   fields:
@@ -2198,67 +1894,29 @@ send_video:
       selector:
         text: null
     ttl:
-      description: TTL tự xóa của từng tin nhắn. zca-js nhận milliseconds; UI hỗ trợ 1-24 giờ và các mốc ngày. Không thay đổi Auto Delete của cả cuộc trò chuyện.
+      description: Hẹn thu hồi tin nhắn qua Zalo Server (best-effort). Zalo chỉ cho thu hồi trong 1 giờ; 1h được chạy trước 1 phút. Không phải TTL tự xóa gốc. Xem trạng thái messageTtl trong phản hồi; Auto Delete cuộc trò chuyện là chức năng riêng.
       required: false
       selector:
         select:
           options:
-          - label: Không tự xóa
-            value: 'off'
-          - label: 1 giờ
+          - label: Không hẹn thu hồi
+            value: off
+          - label: 1 phút
+            value: 1m
+          - label: 5 phút
+            value: 5m
+          - label: 10 phút
+            value: 10m
+          - label: 15 phút
+            value: 15m
+          - label: 30 phút
+            value: 30m
+          - label: 45 phút
+            value: 45m
+          - label: 59 phút
+            value: 59m
+          - label: 1 giờ (chạy trước 1 phút)
             value: 1h
-          - label: 2 giờ
-            value: 2h
-          - label: 3 giờ
-            value: 3h
-          - label: 4 giờ
-            value: 4h
-          - label: 5 giờ
-            value: 5h
-          - label: 6 giờ
-            value: 6h
-          - label: 7 giờ
-            value: 7h
-          - label: 8 giờ
-            value: 8h
-          - label: 9 giờ
-            value: 9h
-          - label: 10 giờ
-            value: 10h
-          - label: 11 giờ
-            value: 11h
-          - label: 12 giờ
-            value: 12h
-          - label: 13 giờ
-            value: 13h
-          - label: 14 giờ
-            value: 14h
-          - label: 15 giờ
-            value: 15h
-          - label: 16 giờ
-            value: 16h
-          - label: 17 giờ
-            value: 17h
-          - label: 18 giờ
-            value: 18h
-          - label: 19 giờ
-            value: 19h
-          - label: 20 giờ
-            value: 20h
-          - label: 21 giờ
-            value: 21h
-          - label: 22 giờ
-            value: 22h
-          - label: 23 giờ
-            value: 23h
-          - label: 24 giờ
-            value: 24h
-          - label: 1 ngày
-            value: 1d
-          - label: 7 ngày
-            value: 7d
-          - label: 14 ngày
-            value: 14d
 create_note_group:
   description: Tạo ghi chú mới trong nhóm
   fields:
@@ -2697,3 +2355,22 @@ get_login_qr:
   name: Lấy mã QR đăng nhập Zalo
   description: Lấy mã QR đăng nhập Zalo từ server và hiển thị lên thông báo.
   fields: {}
+
+get_scheduled_recalls:
+  description: Xem trạng thái các lịch thu hồi tin nhắn (đã lên lịch, thiếu cliMsgId, được SDK xác nhận, thất bại). Không gửi tin nhắn.
+  fields:
+    account_selection:
+      description: ID của tài khoản gửi; để trống để xem tất cả tài khoản.
+      required: false
+      selector:
+        text: {}
+    limit:
+      description: Số lịch tối đa trả về (1-200).
+      default: 100
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 200
+          step: 1
+          mode: box

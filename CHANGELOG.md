@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026.10.09.2
+
+- Audit tương thích HA 2026.10 và `zca-js 2.2.0`, ghép đôi Zalo Server 1.2.6.
+- Đồng bộ thư mục media `www/zalo_bot` với Docker mount; bảo vệ cookie/session requests khi chạy song song.
+- Phân biệt HTTP 422 chung với mã từ chối người nhận `ZALO_RECIPIENT_REJECTED`.
+- Sử dụng lifecycle cleanup aiohttp mặc định của Home Assistant 2026.10, không gọi `ClientSession.close()` thủ công.
+
+
+## 2026.10.09.1
+
+- Handle Zalo recipient-rejection code 123 / HTTP 422 with a nontransient Home Assistant validation error.
+- Set shorter timeout for text sends, while preserving media-operation timeouts.
+- Keep initial sensor refresh in a config-entry background task; no new network waits on HA startup.
+- Avoid logging full outgoing message contents in the edited text-send path.
+- See `UPGRADE-2026-10.md`.
+
 ## 2026.08.19.1648
 
 ### Video thumbnail tự động

@@ -24,13 +24,13 @@ DEFAULT_MARKDOWN_COLOR = "none"
 # Platforms
 PLATFORMS = [Platform.SWITCH, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SELECT]
 
-# Per-message TTL accepted by zca-js send APIs. Friendly aliases are
-# normalized to milliseconds by the schema before handlers build JSON.
+# Best-effort scheduled undo TTL (native SDK message TTL no longer works).
+# Values must stay within the Zalo 1-hour recall window.
 MESSAGE_TTL_SCHEMA = vol.All(vol.Any(cv.string, int), normalize_message_ttl)
 ZALO_ID_SCHEMA = vol.All(normalize_zalo_id)
 
 # Conversation-wide Auto Delete is a different Zalo API with only these
-# officially exposed values in zca-js 2.1.2. Keep it separate from message TTL.
+# officially exposed values in zca-js 2.2.0. Keep it separate from scheduled recall.
 CHAT_AUTO_DELETE_TTL_VALUES = ("off", "1d", "7d", "14d", 0, 86400000, 604800000, 1209600000)
 CHAT_AUTO_DELETE_TTL_SCHEMA = vol.In(CHAT_AUTO_DELETE_TTL_VALUES)
 
@@ -606,3 +606,8 @@ SERVICE_SEND_TYPING_EVENT_SCHEMA = vol.Schema({
 })
 
 SERVICE_GET_LOGIN_QR_SCHEMA = vol.Schema({})
+
+SERVICE_GET_SCHEDULED_RECALLS_SCHEMA = vol.Schema({
+    vol.Optional("account_selection", default=""): cv.string,
+    vol.Optional("limit", default=100): vol.All(vol.Coerce(int), vol.Range(min=1, max=200)),
+})

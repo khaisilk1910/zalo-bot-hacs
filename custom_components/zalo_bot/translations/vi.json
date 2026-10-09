@@ -73,8 +73,8 @@
           "description": "Loại gửi: 0=user, 1=group (mặc định 0)"
         },
         "ttl": {
-          "name": "TTL tự xóa tin nhắn",
-          "description": "TTL của từng tin nhắn, không phải Auto Delete của cả cuộc trò chuyện. Hỗ trợ 1-24 giờ, 1 ngày, 7 ngày, 14 ngày hoặc milliseconds trong YAML."
+          "name": "Hẹn thu hồi tin nhắn (tối đa 1 giờ)",
+          "description": "Zalo không hỗ trợ TTL từng tin. Server sẽ thử thu hồi trong 1 giờ qua undo (cần msgId và cliMsgId). Kết quả có thể thất bại; Auto Delete cuộc trò chuyện là tính năng riêng."
         },
         "quote": {
           "name": "Tin nhắn trích dẫn",
@@ -107,8 +107,8 @@
           "description": "Loại gửi: 0=user, 1=group (mặc định 0)"
         },
         "ttl": {
-          "name": "TTL tự xóa tin nhắn",
-          "description": "TTL của từng tin nhắn, không phải Auto Delete của cả cuộc trò chuyện. Hỗ trợ 1-24 giờ, 1 ngày, 7 ngày, 14 ngày hoặc milliseconds trong YAML."
+          "name": "Hẹn thu hồi tin nhắn (tối đa 1 giờ)",
+          "description": "Zalo không hỗ trợ TTL từng tin. Server sẽ thử thu hồi trong 1 giờ qua undo (cần msgId và cliMsgId). Kết quả có thể thất bại; Auto Delete cuộc trò chuyện là tính năng riêng."
         }
       }
     },
@@ -137,8 +137,8 @@
           "description": "Loại gửi: 0=user, 1=group (mặc định 0)"
         },
         "ttl": {
-          "name": "TTL tự xóa tin nhắn",
-          "description": "TTL của từng tin nhắn, không phải Auto Delete của cả cuộc trò chuyện. Hỗ trợ 1-24 giờ, 1 ngày, 7 ngày, 14 ngày hoặc milliseconds trong YAML."
+          "name": "Hẹn thu hồi tin nhắn (tối đa 1 giờ)",
+          "description": "Zalo không hỗ trợ TTL từng tin. Server sẽ thử thu hồi trong 1 giờ qua undo (cần msgId và cliMsgId). Kết quả có thể thất bại; Auto Delete cuộc trò chuyện là tính năng riêng."
         }
       }
     },
@@ -292,8 +292,8 @@
           "description": "Số ĐT hoặc OwnID của bot"
         },
         "ttl": {
-          "name": "TTL tự xóa tin nhắn",
-          "description": "TTL của từng tin nhắn, không phải Auto Delete của cả cuộc trò chuyện. Hỗ trợ 1-24 giờ, 1 ngày, 7 ngày, 14 ngày hoặc milliseconds trong YAML."
+          "name": "Hẹn thu hồi tin nhắn (tối đa 1 giờ)",
+          "description": "Zalo không hỗ trợ TTL từng tin. Server sẽ thử thu hồi trong 1 giờ qua undo (cần msgId và cliMsgId). Kết quả có thể thất bại; Auto Delete cuộc trò chuyện là tính năng riêng."
         }
       }
     },
@@ -314,8 +314,8 @@
           "description": "Số ĐT hoặc OwnID của bot"
         },
         "ttl": {
-          "name": "TTL tự xóa tin nhắn",
-          "description": "TTL của từng tin nhắn, không phải Auto Delete của cả cuộc trò chuyện. Hỗ trợ 1-24 giờ, 1 ngày, 7 ngày, 14 ngày hoặc milliseconds trong YAML."
+          "name": "Hẹn thu hồi tin nhắn (tối đa 1 giờ)",
+          "description": "Zalo không hỗ trợ TTL từng tin. Server sẽ thử thu hồi trong 1 giờ qua undo (cần msgId và cliMsgId). Kết quả có thể thất bại; Auto Delete cuộc trò chuyện là tính năng riêng."
         }
       }
     },
@@ -336,8 +336,8 @@
           "description": "Số ĐT hoặc OwnID của bot"
         },
         "ttl": {
-          "name": "TTL tự xóa tin nhắn",
-          "description": "TTL của từng tin nhắn, không phải Auto Delete của cả cuộc trò chuyện. Hỗ trợ 1-24 giờ, 1 ngày, 7 ngày, 14 ngày hoặc milliseconds trong YAML."
+          "name": "Hẹn thu hồi tin nhắn (tối đa 1 giờ)",
+          "description": "Zalo không hỗ trợ TTL từng tin. Server sẽ thử thu hồi trong 1 giờ qua undo (cần msgId và cliMsgId). Kết quả có thể thất bại; Auto Delete cuộc trò chuyện là tính năng riêng."
         }
       }
     },
@@ -358,8 +358,8 @@
           "description": "Số ĐT hoặc OwnID của bot"
         },
         "ttl": {
-          "name": "TTL tự xóa tin nhắn",
-          "description": "TTL của từng tin nhắn, không phải Auto Delete của cả cuộc trò chuyện. Hỗ trợ 1-24 giờ, 1 ngày, 7 ngày, 14 ngày hoặc milliseconds trong YAML."
+          "name": "Hẹn thu hồi tin nhắn (tối đa 1 giờ)",
+          "description": "Zalo không hỗ trợ TTL từng tin. Server sẽ thử thu hồi trong 1 giờ qua undo (cần msgId và cliMsgId). Kết quả có thể thất bại; Auto Delete cuộc trò chuyện là tính năng riêng."
         }
       }
     },
@@ -630,8 +630,8 @@
           "description": "Loại gửi: 0=user, 1=group (mặc định 0)"
         },
         "ttl": {
-          "name": "TTL tự xóa tin nhắn",
-          "description": "TTL của từng tin nhắn, không phải Auto Delete của cả cuộc trò chuyện. Hỗ trợ 1-24 giờ, 1 ngày, 7 ngày, 14 ngày hoặc milliseconds trong YAML."
+          "name": "Hẹn thu hồi tin nhắn (tối đa 1 giờ)",
+          "description": "Zalo không hỗ trợ TTL từng tin. Server sẽ thử thu hồi trong 1 giờ qua undo (cần msgId và cliMsgId). Kết quả có thể thất bại; Auto Delete cuộc trò chuyện là tính năng riêng."
         }
       }
     },
@@ -1368,8 +1368,8 @@
           "description": "Số điện thoại hoặc ID tài khoản"
         },
         "ttl": {
-          "name": "TTL tự xóa tin nhắn",
-          "description": "TTL của từng tin nhắn, không phải Auto Delete của cả cuộc trò chuyện. Hỗ trợ 1-24 giờ, 1 ngày, 7 ngày, 14 ngày hoặc milliseconds trong YAML."
+          "name": "Hẹn thu hồi tin nhắn (tối đa 1 giờ)",
+          "description": "Zalo không hỗ trợ TTL từng tin. Server sẽ thử thu hồi trong 1 giờ qua undo (cần msgId và cliMsgId). Kết quả có thể thất bại; Auto Delete cuộc trò chuyện là tính năng riêng."
         }
       }
     },

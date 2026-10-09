@@ -57,12 +57,27 @@ async def show_result_notification(hass, service_name, resp, error=None):
             resp_json = resp.json()
             success = resp_json.get("success", False)
 
+            ttl_status = resp_json.get("messageTtl")
+            if success and isinstance(ttl_status, dict):
+                state = ttl_status.get("status", "unknown")
+                if state not in ("disabled", "scheduled", "awaiting_cli_msg_id"):
+                    message = (
+                        "Tin nhắn đã gửi, nhưng KHÔNG lên lịch thu hồi: "
+                        + str(ttl_status.get("error") or state)
+                    )
+                elif state == "awaiting_cli_msg_id":
+                    message = ("Tin nhắn đã gửi; đang chờ cliMsgId từ listener để lên lịch thu hồi. "
+                               "Kiểm tra zalo_bot.get_scheduled_recalls.")
+                elif state == "scheduled":
+                    message = ("Tin nhắn đã gửi và lịch thu hồi được lưu; "
+                               "thu hồi thực tế vẫn phụ thuộc giới hạn Zalo.")
+
             # Lấy thông tin chi tiết từ kết quả API
             message = resp_json.get("message", "")
             data = resp_json.get("data", {})
 
             # Nếu có dữ liệu và không có message, tạo thông tin chi tiết hơn
-            if success and data:
+            if success and data and not isinstance(ttl_status, dict):
                 details = []
 
                 # Thông tin người dùng

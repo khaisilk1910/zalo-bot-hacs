@@ -214,7 +214,7 @@ def copy_to_public(src_path: str, zalo_server: str) -> str | None:
     shutil.copy2(src_path, dst_path)
 
     encoded_filename = urllib.parse.quote(unique_filename)
-    relative_url = f"/local/zalo-server/{encoded_filename}"
+    relative_url = f"/local/zalo_bot/{encoded_filename}"
     if is_local_zalo_server(zalo_server):
         return f"{zalo_server.rstrip('/')}/{encoded_filename}"
     return relative_url

@@ -439,7 +439,7 @@ Integration tạo URL/file bridge riêng cho từng ảnh và giữ đúng thứ
 Integration sử dụng thư mục Home Assistant:
 
 ```text
-/config/www/zalo-server
+/config/www/zalo_bot
 ```
 
 để bridge/copy file local khi cần gửi cho Zalo Server.
@@ -701,3 +701,14 @@ Vào **GitHub → Actions → Build and Publish HACS Release → Run workflow**,
 Trước khi tạo tag, bắt buộc `custom_components/zalo_bot/manifest.json` đã có version trùng với tag (bỏ chữ `v`). Ví dụ tag `v2026.08.19.0900` phải đi cùng `"version": "2026.08.19.0900"`. Workflow sẽ dừng và không publish release nếu hai giá trị lệch nhau.
 
 Không sửa hoặc force-move một tag sau khi Release đã được publish. Khi cần sửa, hãy tạo một version/tag mới.
+
+
+### TTL / Hẹn thu hồi (bản 2026.10.09.3)
+
+`zca-js` native per-message TTL hiện không còn được Zalo áp dụng. Khi chọn `ttl`,
+Zalo Server v1.2.7 trở lên sẽ lưu lịch thử `undo` trong vòng 1 giờ (giới hạn thu hồi
+của Zalo). `1h` được xử lý ở phút thứ 59. Tính năng này không bảo đảm thu hồi thành
+công và không phải Auto Delete cả cuộc trò chuyện. Hãy kiểm tra trường `messageTtl`
+trong action response (`response_variable`) hoặc gọi `zalo_bot.get_scheduled_recalls`.
+Nếu chưa có `cliMsgId`, trạng thái sẽ là `awaiting_cli_msg_id`.
+Cần cập nhật **server trước HACS**; thời lượng từ 2 giờ trở lên không còn được chấp nhận.

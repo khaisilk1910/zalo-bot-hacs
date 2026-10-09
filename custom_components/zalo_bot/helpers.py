@@ -84,12 +84,10 @@ _MESSAGE_TTL_ALIASES: dict[str, int] = {
     "off": 0,
     "none": 0,
     "0": 0,
-    "1d": 24 * 60 * 60 * 1000,
-    "7d": 7 * 24 * 60 * 60 * 1000,
-    "14d": 14 * 24 * 60 * 60 * 1000,
+    "1h": 60 * 60 * 1000,
 }
-for _hour in range(1, 25):
-    _MESSAGE_TTL_ALIASES[f"{_hour}h"] = _hour * 60 * 60 * 1000
+for _minute in (1, 5, 10, 15, 30, 45, 59):
+    _MESSAGE_TTL_ALIASES[f"{_minute}m"] = _minute * 60 * 1000
 
 
 def normalize_thread_type(value: Any) -> int:
@@ -118,9 +116,8 @@ def normalize_thread_type(value: Any) -> int:
 def normalize_message_ttl(value: Any) -> int:
     """Normalize a per-message TTL value to milliseconds.
 
-    The send APIs in zca-js accept a TTL in milliseconds. Home Assistant's UI
-    exposes friendly aliases (1h..24h, 1d, 7d, 14d and off), while YAML users
-    may also provide an integer millisecond value directly.
+    Native per-message TTL is ignored by Zalo. Values request best-effort
+    recall from Zalo Server within the one-hour Zalo recall window.
     """
     if isinstance(value, bool):
         raise ValueError("ttl không hợp lệ")
@@ -133,17 +130,17 @@ def normalize_message_ttl(value: Any) -> int:
             ttl = int(normalized, 10)
         except ValueError as err:
             raise ValueError(
-                "ttl không hợp lệ. Dùng off, 1h..24h, 1d, 7d, 14d hoặc milliseconds."
+                "ttl không hợp lệ. Dùng off, 1m, 5m, 15m, 30m, 59m, 1h hoặc milliseconds (tối đa 1 giờ)."
             ) from err
     elif isinstance(value, int):
         ttl = value
     else:
         raise ValueError(
-            "ttl không hợp lệ. Dùng off, 1h..24h, 1d, 7d, 14d hoặc milliseconds."
+            "ttl không hợp lệ. Dùng off, 1m, 5m, 15m, 30m, 59m, 1h hoặc milliseconds (tối đa 1 giờ)."
         )
 
-    if ttl < 0:
-        raise ValueError("ttl phải lớn hơn hoặc bằng 0 milliseconds")
+    if ttl < 0 or ttl > 3_600_000:
+        raise ValueError("Zalo chỉ hỗ trợ thu hồi trong 1 giờ; ttl phải từ 0 tới 3600000 ms")
     return ttl
 
 

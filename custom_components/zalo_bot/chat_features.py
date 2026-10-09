@@ -27,7 +27,7 @@ async def _async_is_file(hass, path):
 
 async def async_send_message_service(hass, call, zalo_login):
     """Dịch vụ gửi tin nhắn văn bản."""
-    _LOGGER.debug("Dịch vụ async_send_message_service được gọi với dữ liệu: %s", call.data)
+    _LOGGER.debug("Zalo send_message service invoked (fields=%s)", sorted(call.data))
     try:
         msg_type = call.data.get("type", "0")
         quote_in = call.data.get("quote")
@@ -61,8 +61,8 @@ async def async_send_message_service(hass, call, zalo_login):
         enabled = hass.data.get(DOMAIN, {}).get("markdown_enabled", True)
         color = hass.data.get(DOMAIN, {}).get("markdown_color", "none")
 
-        _LOGGER.debug("[send_message] RAW message (len=%d) markdown=%s color=%s: %s",
-                     len(raw_message), enabled, color, raw_message[:500])
+        _LOGGER.debug("[send_message] message length=%d markdown=%s color=%s",
+                     len(raw_message), enabled, color)
 
         if not enabled:
             parsed = {"msg": raw_message, "styles": []}
@@ -96,22 +96,51 @@ async def async_send_message_service(hass, call, zalo_login):
         _LOGGER.debug("[send_message] PAYLOAD message keys: %s", list(msg_obj.keys()))
         _LOGGER.debug("[send_message] PAYLOAD threadId=%s type=%s accountSelection=%s",
                      payload["threadId"], payload["type"], payload["accountSelection"])
-        _LOGGER.debug("Gửi POST đến %s/api/sendMessageByAccount với payload: %s",
-                    zalo_server, payload)
+        _LOGGER.debug("POST %s/api/sendMessageByAccount (thread=%s, length=%d)",
+                      zalo_server, payload["threadId"], len(parsed["msg"]))
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendMessageByAccount", json=payload)
         )
-        _LOGGER.debug("Phản hồi gửi tin nhắn: %s", resp.text)
+        _LOGGER.debug("Zalo send response HTTP %s", resp.status_code)
         await show_result_notification(hass, "gửi tin nhắn", resp)
         try:
             return resp.json()
         except ValueError:
             return {"text": resp.text}
 
-    except Exception as e:
-        _LOGGER.error("Exception trong async_send_message_service: %s", e, exc_info=True)
-        await show_result_notification(hass, "gửi tin nhắn", None, error=e)
-        return {"error": str(e)}
+    except Exception as err:
+        response = getattr(err, "response", None)
+        status = getattr(response, "status_code", None)
+        body = {}
+        if response is not None:
+            try:
+                decoded = response.json()
+                if isinstance(decoded, dict):
+                    body = decoded
+            except (ValueError, TypeError):
+                pass
+        code = body.get("code")
+        # Only ZALO_RECIPIENT_REJECTED means the recipient refused a message.
+        # A generic HTTP 422 may mean a different input error.
+        if code == "ZALO_RECIPIENT_REJECTED" or (
+            status == 500 and "không thể nhận tin nhắn từ bạn" in str(err).lower()
+        ):
+            _LOGGER.warning("Zalo recipient rejected message (thread=%s): %s",
+                            call.data.get("thread_id"), err)
+            return {"error": str(err), "status": 422, "retryable": False,
+                    "code": "ZALO_RECIPIENT_REJECTED", "deliveryStatus": "rejected"}
+        # A POST timeout or HTTP 502/503 has an *unknown* send outcome;
+        # callers must not automatically resend and duplicate the message.
+        if status is not None:
+            _LOGGER.warning("Zalo send failed (thread=%s, HTTP %s, code=%s): %s",
+                            call.data.get("thread_id"), status, code, err)
+            return {"error": str(err), "status": status,
+                    "retryable": body.get("retryable", False),
+                    "code": code, "deliveryStatus": body.get("deliveryStatus", "unknown")}
+        _LOGGER.warning("Zalo send outcome unknown (thread=%s): %s",
+                        call.data.get("thread_id"), err)
+        return {"error": str(err), "retryable": False,
+                "code": "ZALO_SEND_OUTCOME_UNKNOWN", "deliveryStatus": "unknown"}
 
 async def async_send_file_service(hass, call, zalo_login):
     """Dịch vụ gửi file."""
@@ -649,3 +678,14 @@ async def async_send_images_to_group_service(hass, call, zalo_login):
         await show_result_notification(hass, "gửi nhiều ảnh cho nhóm", None, error=str(err))
         return {"error": str(err)}
 
+
+
+async def async_get_scheduled_recalls_service(hass, call, zalo_login):
+    """Inspect server-side scheduled recalls (no Zalo request and no send retry)."""
+    params = {"limit": call.data.get("limit", 100)}
+    if call.data.get("account_selection"):
+        params["ownId"] = str(call.data["account_selection"])
+    response = await hass.async_add_executor_job(
+        lambda: session.get(f"{zalo_server}/api/scheduled-recalls", params=params)
+    )
+    return response.json()

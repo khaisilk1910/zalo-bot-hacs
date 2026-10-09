@@ -142,9 +142,15 @@ from .const import (
     SERVICE_GET_HIDDEN_CONVERSATIONS_SCHEMA,
     SERVICE_SET_HIDDEN_CONVERSATIONS_SCHEMA,
     SERVICE_GET_LOGIN_QR_SCHEMA,
+    SERVICE_GET_SCHEDULED_RECALLS_SCHEMA,
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def target_path_is_text_send(url: str) -> bool:
+    """Only apply the shorter read timeout to text-send endpoints."""
+    return urlsplit(url).path in ("/api/sendMessageByAccount", "/api/sendMessage")
 
 
 class TimeoutSession(requests.Session):
@@ -183,7 +189,7 @@ class TimeoutSession(requests.Session):
                 "POST",
                 f"{self.server}/api/login",
                 json={"username": self.username, "password": self.password},
-                timeout=10,
+                timeout=(3.0, 8.0),
             )
             try:
                 data = resp.json()
@@ -201,8 +207,26 @@ class TimeoutSession(requests.Session):
             self._authenticated_at = time.monotonic()
 
     def request(self, method, url, **kwargs):
+        """Serialize cookie/session access from concurrent executor workers.
+
+        requests.Session is not thread-safe; its login cookie is shared by all
+        Zalo service calls. Use a reentrant lock so authenticate() may execute
+        inside this critical section without deadlock.
+        """
+        with self._auth_lock:
+            return self._request_locked(method, url, **kwargs)
+
+    def close(self) -> None:
+        """Close connection pools after any in-flight executor action completes."""
+        with self._auth_lock:
+            super().close()
+            self._authenticated_at = 0.0
+
+    def _request_locked(self, method, url, **kwargs):
         """Perform a request with timeout, cached login, and one 401 retry."""
-        kwargs.setdefault("timeout", 60)
+        # Tight connect timeout; preserve a longer read timeout for media/actions.
+        is_text_send = target_path_is_text_send(str(url))
+        kwargs.setdefault("timeout", (3.0, 25.0) if is_text_send else (3.0, 60.0))
         target = str(url)
         is_login = target.rstrip("/") == f"{self.server}/api/login"
         target_parts = urlsplit(target)
@@ -229,17 +253,22 @@ class TimeoutSession(requests.Session):
 
         if response.status_code >= 400:
             detail = None
+            failure_code = None
             try:
                 body = response.json()
                 if isinstance(body, dict):
                     detail = body.get("error") or body.get("message")
+                    failure_code = body.get("code")
             except ValueError:
                 detail = None
             if not detail:
                 text = response.text.strip()
                 detail = text[:500] if text else response.reason
+            description = f"Zalo Server HTTP {response.status_code}"
+            if failure_code:
+                description += f" [{failure_code}]"
             raise requests.HTTPError(
-                f"Zalo Server HTTP {response.status_code}: {detail}",
+                f"{description}: {detail}",
                 response=response,
             )
 
@@ -257,6 +286,7 @@ PUBLIC_DIR: str | None = None
 
 SERVICE_DEFINITIONS = (
     ("send_message", chat_features.async_send_message_service, SERVICE_SEND_MESSAGE_SCHEMA),
+    ("get_scheduled_recalls", chat_features.async_get_scheduled_recalls_service, SERVICE_GET_SCHEDULED_RECALLS_SCHEMA),
     ("send_file", chat_features.async_send_file_service, SERVICE_SEND_FILE_SCHEMA),
     ("send_image", chat_features.async_send_image_service, SERVICE_SEND_IMAGE_SCHEMA),
     ("send_video", chat_features.async_send_video_service, SERVICE_SEND_VIDEO_SCHEMA),
@@ -363,7 +393,7 @@ def get_device_info() -> DeviceInfo:
         name="Zalo Bot",
         manufacturer="Smarthome Black",
         model="Zalo Bot",
-        sw_version="2026.8.19.1",
+        sw_version="2026.10.09.3",
     )
 
 
@@ -397,6 +427,8 @@ def _make_service_handler(
         # Surface that as a real HA action failure so automations can react.
         if isinstance(result, dict):
             if result.get("error"):
+                if result.get("status") in (400, 404, 409, 422):
+                    raise ServiceValidationError(str(result["error"]))
                 raise HomeAssistantError(str(result["error"]))
             if result.get("success") is False:
                 raise HomeAssistantError(
@@ -452,8 +484,8 @@ async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
     config_dir = hass.config.path()
     WWW_DIR = os.path.join(config_dir, "www")
     # Host-side path shared with the v1.0.4+ Docker stack:
-    # /opt/home-assistant/config/www/zalo-server -> /config/www/zalo_bot
-    PUBLIC_DIR = os.path.join(WWW_DIR, "zalo-server")
+    # /opt/home-assistant/config/www/zalo_bot -> /config/www/zalo_bot
+    PUBLIC_DIR = os.path.join(WWW_DIR, "zalo_bot")
 
     file_handling.PUBLIC_DIR = PUBLIC_DIR
     chat_features.set_globals(session, zalo_server)

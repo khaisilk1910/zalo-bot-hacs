@@ -73,8 +73,8 @@
           "description": "Value for type."
         },
         "ttl": {
-          "name": "Message auto-delete TTL",
-          "description": "Per-message TTL, separate from conversation Auto Delete. Supports 1-24 hours, 1 day, 7 days, 14 days, or milliseconds in YAML."
+          "name": "Scheduled recall (within 1 hour)",
+          "description": "Zalo no longer honors native message TTL. The server schedules a best-effort undo within one hour, if both message IDs are available. Conversation Auto Delete is separate."
         },
         "quote": {
           "name": "Quote",
@@ -107,8 +107,8 @@
           "description": "Value for type."
         },
         "ttl": {
-          "name": "Message auto-delete TTL",
-          "description": "Per-message TTL, separate from conversation Auto Delete. Supports 1-24 hours, 1 day, 7 days, 14 days, or milliseconds in YAML."
+          "name": "Scheduled recall (within 1 hour)",
+          "description": "Zalo no longer honors native message TTL. The server schedules a best-effort undo within one hour, if both message IDs are available. Conversation Auto Delete is separate."
         }
       }
     },
@@ -137,8 +137,8 @@
           "description": "Value for type."
         },
         "ttl": {
-          "name": "Message auto-delete TTL",
-          "description": "Per-message TTL, separate from conversation Auto Delete. Supports 1-24 hours, 1 day, 7 days, 14 days, or milliseconds in YAML."
+          "name": "Scheduled recall (within 1 hour)",
+          "description": "Zalo no longer honors native message TTL. The server schedules a best-effort undo within one hour, if both message IDs are available. Conversation Auto Delete is separate."
         }
       }
     },
@@ -292,8 +292,8 @@
           "description": "Value for zalo account."
         },
         "ttl": {
-          "name": "Message auto-delete TTL",
-          "description": "Per-message TTL, separate from conversation Auto Delete. Supports 1-24 hours, 1 day, 7 days, 14 days, or milliseconds in YAML."
+          "name": "Scheduled recall (within 1 hour)",
+          "description": "Zalo no longer honors native message TTL. The server schedules a best-effort undo within one hour, if both message IDs are available. Conversation Auto Delete is separate."
         }
       }
     },
@@ -314,8 +314,8 @@
           "description": "Value for zalo account."
         },
         "ttl": {
-          "name": "Message auto-delete TTL",
-          "description": "Per-message TTL, separate from conversation Auto Delete. Supports 1-24 hours, 1 day, 7 days, 14 days, or milliseconds in YAML."
+          "name": "Scheduled recall (within 1 hour)",
+          "description": "Zalo no longer honors native message TTL. The server schedules a best-effort undo within one hour, if both message IDs are available. Conversation Auto Delete is separate."
         }
       }
     },
@@ -336,8 +336,8 @@
           "description": "Value for zalo account."
         },
         "ttl": {
-          "name": "Message auto-delete TTL",
-          "description": "Per-message TTL, separate from conversation Auto Delete. Supports 1-24 hours, 1 day, 7 days, 14 days, or milliseconds in YAML."
+          "name": "Scheduled recall (within 1 hour)",
+          "description": "Zalo no longer honors native message TTL. The server schedules a best-effort undo within one hour, if both message IDs are available. Conversation Auto Delete is separate."
         }
       }
     },
@@ -358,8 +358,8 @@
           "description": "Value for zalo account."
         },
         "ttl": {
-          "name": "Message auto-delete TTL",
-          "description": "Per-message TTL, separate from conversation Auto Delete. Supports 1-24 hours, 1 day, 7 days, 14 days, or milliseconds in YAML."
+          "name": "Scheduled recall (within 1 hour)",
+          "description": "Zalo no longer honors native message TTL. The server schedules a best-effort undo within one hour, if both message IDs are available. Conversation Auto Delete is separate."
         }
       }
     },
@@ -630,8 +630,8 @@
           "description": "Value for type."
         },
         "ttl": {
-          "name": "Message auto-delete TTL",
-          "description": "Per-message TTL, separate from conversation Auto Delete. Supports 1-24 hours, 1 day, 7 days, 14 days, or milliseconds in YAML."
+          "name": "Scheduled recall (within 1 hour)",
+          "description": "Zalo no longer honors native message TTL. The server schedules a best-effort undo within one hour, if both message IDs are available. Conversation Auto Delete is separate."
         }
       }
     },
@@ -1368,8 +1368,8 @@
           "description": "Value for zalo account."
         },
         "ttl": {
-          "name": "Message auto-delete TTL",
-          "description": "Per-message TTL, separate from conversation Auto Delete. Supports 1-24 hours, 1 day, 7 days, 14 days, or milliseconds in YAML."
+          "name": "Scheduled recall (within 1 hour)",
+          "description": "Zalo no longer honors native message TTL. The server schedules a best-effort undo within one hour, if both message IDs are available. Conversation Auto Delete is separate."
         }
       }
     },

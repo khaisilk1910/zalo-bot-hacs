@@ -34,7 +34,8 @@ async def async_setup_entry(
         config.get(CONF_USERNAME),
         config.get(CONF_PASSWORD),
     )
-    entry.async_on_unload(coordinator.async_close)
+    # Home Assistant 2026.10 async_create_clientsession registers automatic
+    # detach on config-entry unload; calling session.close() logs a warning.
     async_add_entities(
         [
             ZaloLoginBinarySensor(coordinator, entry),
@@ -77,11 +78,6 @@ class ZaloLoginCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.data = {"logged_in": False, "total": 0, "accounts": []}
         self.server_reachable = False
         self.login_success = False
-
-    async def async_close(self) -> None:
-        """Close the dedicated cookie-preserving HTTP session on unload."""
-        if not self.session.closed:
-            await self.session.close()
 
     async def _async_login(self) -> bool:
         try:
