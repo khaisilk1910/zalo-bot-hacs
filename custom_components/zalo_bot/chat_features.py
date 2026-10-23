@@ -448,6 +448,8 @@ async def async_send_typing_event_service(hass, call, zalo_login):
             "accountSelection": str(call.data["account_selection"]),
             "type": normalize_thread_type(call.data.get("type", "0")),
         }
+        if "dest_type" in call.data:
+            payload["destType"] = int(call.data["dest_type"])
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendTypingEventByAccount", json=payload)
         )

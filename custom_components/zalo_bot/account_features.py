@@ -164,7 +164,7 @@ async def async_get_proxies_service(hass, call, zalo_login):
     _LOGGER.debug("Dịch vụ async_get_proxies được gọi với: %s", call.data)
     try:
         resp = await hass.async_add_executor_job(
-            lambda: session.get(f"{zalo_server}/proxies")
+            lambda: session.get(f"{zalo_server}/api/proxies")
         )
         _LOGGER.debug("Phản hồi lấy danh sách proxy: %s", resp.text)
         await show_result_notification(hass, "lấy danh sách proxy", resp)
@@ -186,7 +186,7 @@ async def async_add_proxy_service(hass, call, zalo_login):
             "proxyUrl": call.data["proxy_url"]
         }
         resp = await hass.async_add_executor_job(
-            lambda: session.post(f"{zalo_server}/proxies", json=payload)
+            lambda: session.post(f"{zalo_server}/api/proxies", json=payload)
         )
         _LOGGER.debug("Phản hồi thêm proxy: %s", resp.text)
         await show_result_notification(hass, "thêm proxy", resp)
@@ -208,7 +208,7 @@ async def async_remove_proxy_service(hass, call, zalo_login):
             "proxyUrl": call.data["proxy_url"]
         }
         resp = await hass.async_add_executor_job(
-            lambda: session.delete(f"{zalo_server}/proxies", json=payload)
+            lambda: session.delete(f"{zalo_server}/api/proxies", json=payload)
         )
         _LOGGER.debug("Phản hồi xóa proxy: %s", resp.text)
         await show_result_notification(hass, "xóa proxy", resp)

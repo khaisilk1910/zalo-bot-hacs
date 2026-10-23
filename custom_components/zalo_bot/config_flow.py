@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from .const import (
     CONF_ENABLE_NOTIFICATIONS,
@@ -23,9 +25,21 @@ REQUEST_TIMEOUT = 10
 
 def _normalize_server_url(value: str) -> str:
     """Normalize the configured Zalo Server URL."""
-    value = value.strip().rstrip("/")
+    value = value.strip()
     if not value.startswith(("http://", "https://")):
         value = f"http://{value}"
+    value = value.rstrip("/")
+    parts = urlsplit(value)
+    if (parts.scheme not in ("http", "https") or not parts.hostname
+            or parts.username or parts.password or parts.query or parts.fragment
+            or parts.path not in ("", "/")):
+        raise ValueError("Zalo Server phải là URL gốc http(s)://host:port")
+    try:
+        port = parts.port
+    except ValueError as err:
+        raise ValueError("Port Zalo Server không hợp lệ") from err
+    if port is not None and not (1 <= port <= 65535):
+        raise ValueError("Port Zalo Server không hợp lệ")
     return value
 
 
@@ -35,7 +49,8 @@ def _validate_connection(server: str, username: str, password: str) -> None:
         response = requests.post(
             f"{server}/api/login",
             json={"username": username, "password": password},
-            timeout=REQUEST_TIMEOUT,
+            timeout=(3, REQUEST_TIMEOUT),
+            allow_redirects=False,
         )
     except requests.RequestException as err:
         raise CannotConnect from err
@@ -43,7 +58,7 @@ def _validate_connection(server: str, username: str, password: str) -> None:
     if response.status_code in (401, 403):
         raise InvalidAuth
 
-    if response.status_code >= 400:
+    if response.status_code != 200:
         raise CannotConnect
 
     try:
@@ -51,6 +66,8 @@ def _validate_connection(server: str, username: str, password: str) -> None:
     except ValueError as err:
         raise CannotConnect from err
 
+    if not isinstance(data, dict):
+        raise CannotConnect
     if not data.get("success"):
         raise InvalidAuth
 
@@ -75,14 +92,16 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            server = _normalize_server_url(user_input[CONF_ZALO_SERVER])
             username = user_input[CONF_USERNAME]
             password = user_input[CONF_PASSWORD]
 
             try:
+                server = _normalize_server_url(user_input[CONF_ZALO_SERVER])
                 await self.hass.async_add_executor_job(
                     _validate_connection, server, username, password
                 )
+            except ValueError:
+                errors["base"] = "invalid_url"
             except CannotConnect:
                 errors["base"] = "cannot_connect"
             except InvalidAuth:
@@ -108,9 +127,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         default=defaults.get(CONF_USERNAME, "admin"),
                     ): str,
                     vol.Required(
-                        CONF_PASSWORD,
+                        vol.Secret(CONF_PASSWORD),
                         default=defaults.get(CONF_PASSWORD, "admin"),
-                    ): str,
+                    ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
                     vol.Optional(
                         CONF_ENABLE_NOTIFICATIONS,
                         default=defaults.get(
@@ -142,14 +161,16 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            server = _normalize_server_url(user_input[CONF_ZALO_SERVER])
             username = user_input[CONF_USERNAME]
             password = user_input[CONF_PASSWORD]
 
             try:
+                server = _normalize_server_url(user_input[CONF_ZALO_SERVER])
                 await self.hass.async_add_executor_job(
                     _validate_connection, server, username, password
                 )
+            except ValueError:
+                errors["base"] = "invalid_url"
             except CannotConnect:
                 errors["base"] = "cannot_connect"
             except InvalidAuth:
@@ -173,9 +194,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                         default=values.get(CONF_USERNAME, "admin"),
                     ): str,
                     vol.Required(
-                        CONF_PASSWORD,
+                        vol.Secret(CONF_PASSWORD),
                         default=values.get(CONF_PASSWORD, "admin"),
-                    ): str,
+                    ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
                     vol.Optional(
                         CONF_ENABLE_NOTIFICATIONS,
                         default=values.get(

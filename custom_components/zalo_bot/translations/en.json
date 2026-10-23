@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Connect to Zalo Server",
-        "description": "Enter the Zalo Server address and administrator credentials. Custom ports are supported, for example http://192.168.1.10:3100.",
+        "description": "Enter the Zalo Server address and administrator credentials. Custom ports are supported, for example http://192.168.1.10:3000.",
         "data": {
           "zalo_server": "Zalo Server URL",
           "username": "Username",
@@ -21,7 +21,8 @@
     },
     "error": {
       "cannot_connect": "Cannot connect to Zalo Server.",
-      "invalid_auth": "Invalid username or password."
+      "invalid_auth": "Invalid username or password.",
+      "invalid_url": "Invalid server URL or port."
     },
     "abort": {
       "already_configured": "Zalo Bot is already configured."
@@ -48,7 +49,8 @@
     },
     "error": {
       "cannot_connect": "Cannot connect to Zalo Server.",
-      "invalid_auth": "Invalid username or password."
+      "invalid_auth": "Invalid username or password.",
+      "invalid_url": "Invalid server URL or port."
     }
   },
   "services": {
@@ -168,6 +170,10 @@
         "account_selection": {
           "name": "Zalo account",
           "description": "Value for zalo account."
+        },
+        "avatar_size": {
+          "name": "Avatar Size",
+          "description": "Avatar size: small, medium, large, extraLarge (2.2.0)"
         }
       }
     },
@@ -182,6 +188,10 @@
         "account_selection": {
           "name": "Zalo account",
           "description": "Value for zalo account."
+        },
+        "avatar_size": {
+          "name": "Avatar Size",
+          "description": "Avatar size: small, medium, large, extraLarge (2.2.0)"
         }
       }
     },
@@ -548,6 +558,10 @@
         "type": {
           "name": "Type",
           "description": "Value for type."
+        },
+        "content": {
+          "name": "Legacy content",
+          "description": "Kept for older automations; ignored by current Zalo SDK."
         }
       }
     },
@@ -642,6 +656,18 @@
         "account_selection": {
           "name": "Zalo account",
           "description": "Value for zalo account."
+        },
+        "avatar_size": {
+          "name": "Avatar Size",
+          "description": "Avatar size (small, medium, large, extraLarge)"
+        },
+        "count": {
+          "name": "Count",
+          "description": "Number of friends (1-20000)"
+        },
+        "page": {
+          "name": "Page",
+          "description": "Page (1-1000000)"
         }
       }
     },
@@ -900,6 +926,10 @@
         "account_selection": {
           "name": "Zalo account",
           "description": "Value for zalo account."
+        },
+        "biz": {
+          "name": "Biz",
+          "description": "Business profile settings (optional JSON object)"
         }
       }
     },
@@ -1726,6 +1756,10 @@
         "type": {
           "name": "Conversation type",
           "description": "0/user for a direct user conversation; 1/group for a group conversation."
+        },
+        "dest_type": {
+          "name": "Dest Type",
+          "description": "Recipient type (3=User, 5=Page)"
         }
       }
     },
@@ -1745,6 +1779,148 @@
         "limit": {
           "name": "Maximum results",
           "description": "Maximum number of schedules to list."
+        }
+      }
+    },
+    "create_bank_account": {
+      "name": "Add bank account",
+      "description": "Link a bank account to the selected Zalo account.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Phone number or ownId of the sending Zalo account."
+        },
+        "bin_bank": {
+          "name": "Bank BIN",
+          "description": "Numeric bank identifier."
+        },
+        "num_acc_bank": {
+          "name": "Bank account number",
+          "description": "3–34 digits; keep as text so leading zeroes are preserved."
+        },
+        "name_acc_bank": {
+          "name": "Account holder",
+          "description": "Bank account holder name."
+        }
+      }
+    },
+    "update_bank_account": {
+      "name": "Update bank account",
+      "description": "Update a previously linked bank account.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Phone number or ownId of the sending Zalo account."
+        },
+        "account_id": {
+          "name": "Linked account ID",
+          "description": "Identifier of the linked bank account."
+        },
+        "bin_bank": {
+          "name": "Bank BIN",
+          "description": "Numeric bank identifier."
+        },
+        "num_acc_bank": {
+          "name": "Bank account number",
+          "description": "3–34 digits; keep as text so leading zeroes are preserved."
+        },
+        "name_acc_bank": {
+          "name": "Account holder",
+          "description": "Bank account holder name."
+        }
+      }
+    },
+    "delete_bank_account": {
+      "name": "Delete bank account",
+      "description": "Remove a linked bank account.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Phone number or ownId of the sending Zalo account."
+        },
+        "account_id": {
+          "name": "Linked account ID",
+          "description": "Identifier of the linked bank account."
+        },
+        "is_default": {
+          "name": "Is default",
+          "description": "Whether the deleted account is the default account."
+        }
+      }
+    },
+    "get_list_bank": {
+      "name": "List banks",
+      "description": "Retrieve the list of banks supported by Zalo.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Phone number or ownId of the sending Zalo account."
+        }
+      }
+    },
+    "get_list_bank_account": {
+      "name": "List linked bank accounts",
+      "description": "Retrieve linked bank accounts.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Phone number or ownId of the sending Zalo account."
+        },
+        "page": {
+          "name": "Page",
+          "description": "Page index, starting at zero."
+        },
+        "limit": {
+          "name": "Limit",
+          "description": "Maximum bank accounts per page (1–100)."
+        }
+      }
+    },
+    "get_list_device": {
+      "name": "List linked devices",
+      "description": "Retrieve linked Zalo devices; response may contain sensitive information.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Phone number or ownId of the sending Zalo account."
+        }
+      }
+    },
+    "lost_focus": {
+      "name": "Report lost focus",
+      "description": "Notify Zalo that the client lost focus.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Phone number or ownId of the sending Zalo account."
+        }
+      }
+    },
+    "register_catalog": {
+      "name": "Set catalog registration",
+      "description": "Enable or disable catalog registration.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Phone number or ownId of the sending Zalo account."
+        },
+        "enable": {
+          "name": "Enabled",
+          "description": "Enable or disable catalog registration."
+        }
+      }
+    },
+    "scan_url": {
+      "name": "Scan URL through Zalo",
+      "description": "Use Zalo scanURL; this is not a separate security scanner.",
+      "fields": {
+        "account_selection": {
+          "name": "Zalo account",
+          "description": "Phone number or ownId of the sending Zalo account."
+        },
+        "url": {
+          "name": "URL",
+          "description": "HTTP or HTTPS URL for Zalo scanURL."
         }
       }
     }

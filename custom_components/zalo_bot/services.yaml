@@ -192,8 +192,7 @@ get_account_details:
     own_id:
       description: Own ID của tài khoản
       example: '123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 find_user:
@@ -202,42 +201,65 @@ find_user:
     phone:
       description: Số điện thoại
       example: 0123456789
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
+    avatar_size:
+      description: "Avatar size: small, medium, large, extraLarge (2.2.0)"
+      required: false
+      selector:
+        select:
+          options:
+          - small
+          - medium
+          - large
+          - extraLarge
+          - '120'
+          - '180'
+          - '240'
+          - '360'
 get_user_info:
   description: Lấy thông tin user
   fields:
     user_id:
       description: User ID
       example: '987654321'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
+    avatar_size:
+      description: "Avatar size: small, medium, large, extraLarge (2.2.0)"
+      required: false
+      selector:
+        select:
+          options:
+          - small
+          - medium
+          - large
+          - extraLarge
+          - '120'
+          - '180'
+          - '240'
+          - '360'
 send_friend_request:
   description: Gửi lời mời kết bạn
   fields:
     user_id:
       description: User ID
       example: '987654321'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     message:
@@ -249,8 +271,7 @@ send_friend_request:
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 create_group:
@@ -259,8 +280,7 @@ create_group:
     members:
       description: Danh sách members (comma-separated)
       example: user1,user2
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     name:
@@ -280,8 +300,7 @@ create_group:
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 get_group_info:
@@ -290,15 +309,13 @@ get_group_info:
     group_id:
       description: Group ID (comma-separated for multiple)
       example: group123
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 add_user_to_group:
@@ -307,22 +324,19 @@ add_user_to_group:
     group_id:
       description: Group ID
       example: group123
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     member_id:
       description: Member ID (comma-separated for multiple)
       example: user1,user2
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 remove_user_from_group:
@@ -331,22 +345,19 @@ remove_user_from_group:
     group_id:
       description: Group ID
       example: group123
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     member_id:
       description: Member ID (comma-separated for multiple)
       example: user1,user2
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 send_image_to_user:
@@ -355,22 +366,19 @@ send_image_to_user:
     image_path:
       description: Đường dẫn ảnh
       example: /config/www/img.png
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     thread_id:
       description: Thread ID
       example: thread123
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     ttl:
@@ -403,22 +411,19 @@ send_images_to_user:
     image_paths:
       description: Danh sách paths (comma-separated)
       example: path1,path2
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     thread_id:
       description: Thread ID
       example: thread123
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     ttl:
@@ -451,22 +456,19 @@ send_image_to_group:
     image_path:
       description: Đường dẫn ảnh
       example: /config/www/img.png
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     thread_id:
       description: Thread ID
       example: thread123
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     ttl:
@@ -499,22 +501,19 @@ send_images_to_group:
     image_paths:
       description: Danh sách paths (comma-separated)
       example: path1,path2
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     thread_id:
       description: Thread ID
       example: thread123
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     account_selection:
       description: Số ĐT hoặc OwnID của bot
       example: '+84123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     ttl:
@@ -550,8 +549,7 @@ get_account_webhook:
     own_id:
       description: Own ID
       example: '123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 set_account_webhook:
@@ -560,8 +558,7 @@ set_account_webhook:
     own_id:
       description: Own ID
       example: '123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
     message_webhook_url:
@@ -591,8 +588,7 @@ delete_account_webhook:
     own_id:
       description: Own ID
       example: '123456789'
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 get_proxies:
@@ -604,8 +600,7 @@ add_proxy:
     proxy_url:
       description: URL proxy
       example: http://proxy.example.com:8080
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 remove_proxy:
@@ -614,8 +609,7 @@ remove_proxy:
     proxy_url:
       description: URL proxy
       example: http://proxy.example.com:8080
-      required: false
-      default: ''
+      required: true
       selector:
         text: {}
 accept_friend_request:
@@ -771,6 +765,12 @@ create_reminder:
             value: '0'
           - label: Group
             value: '1'
+    content:
+      description: Trường tương thích cấu hình cũ; zca-js không sử dụng nội dung này.
+      required: false
+      selector:
+        text: null
+
 remove_reminder:
   description: Xóa nhắc nhở
   fields:
@@ -910,6 +910,36 @@ get_all_friends:
       required: true
       selector:
         text: null
+    avatar_size:
+      description: Avatar size (small, medium, large, extraLarge)
+      required: false
+      selector:
+        select:
+          options:
+          - small
+          - medium
+          - large
+          - extraLarge
+          - '120'
+          - '180'
+          - '240'
+          - '360'
+    count:
+      description: Number of friends (1-20000)
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 20000
+          mode: box
+    page:
+      description: Page (1-1000000)
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 1000000
+          mode: box
 get_received_friend_requests:
   description: Lấy danh sách lời mời kết bạn đã nhận
   fields:
@@ -1178,16 +1208,17 @@ update_profile:
     name:
       description: Tên mới
       example: Nguyễn Văn A
-      required: false
+      required: true
       selector:
         text: null
     dob:
       description: Ngày sinh (yyyy-mm-dd)
       example: '1990-01-01'
-      required: false
+      required: true
       selector:
         text: null
     gender:
+      required: true
       description: Giới tính
       example: 0
       default: '0'
@@ -1204,6 +1235,11 @@ update_profile:
       required: true
       selector:
         text: null
+    biz:
+      description: Business profile settings (optional JSON object)
+      required: false
+      selector:
+        object: null
 update_settings:
   description: Cập nhật cài đặt riêng tư
   fields:
@@ -1268,7 +1304,7 @@ set_mute:
         text: null
     type:
       description: Loại cuộc trò chuyện
-      required: true
+      required: false
       selector:
         select:
           options:
@@ -1298,7 +1334,7 @@ set_pinned_conversation:
         text: null
     type:
       description: Loại cuộc trò chuyện
-      required: true
+      required: false
       selector:
         select:
           options:
@@ -1705,7 +1741,7 @@ forward_message:
         text: null
     type:
       description: Loại cuộc trò chuyện nhận tin nhắn
-      required: true
+      required: false
       selector:
         select:
           options:
@@ -2146,7 +2182,7 @@ get_list_reminder:
         text: null
     type:
       description: Loại cuộc trò chuyện
-      required: true
+      required: false
       selector:
         select:
           options:
@@ -2351,6 +2387,16 @@ send_typing_event:
       required: true
       selector:
         text: null
+    dest_type:
+      description: Recipient type (3=User, 5=Page)
+      required: false
+      selector:
+        select:
+          options:
+          - label: User (3)
+            value: '3'
+          - label: Page (5)
+            value: '5'
 get_login_qr:
   name: Lấy mã QR đăng nhập Zalo
   description: Lấy mã QR đăng nhập Zalo từ server và hiển thị lên thông báo.
@@ -2374,3 +2420,149 @@ get_scheduled_recalls:
           max: 200
           step: 1
           mode: box
+
+create_bank_account:
+  description: "Thêm tài khoản ngân hàng liên kết Zalo (zca-js 2.2.0)."
+  fields:
+    account_selection:
+      required: true
+      description: Số điện thoại hoặc ownId của tài khoản Zalo.
+      selector:
+        text: null
+    bin_bank:
+      required: true
+      description: "binBank (zca-js 2.2.0)."
+      selector:
+        number: null
+    num_acc_bank:
+      required: true
+      description: "numAccBank (zca-js 2.2.0)."
+      selector:
+        text: null
+    name_acc_bank:
+      required: true
+      description: "nameAccBank (zca-js 2.2.0)."
+      selector:
+        text: null
+
+update_bank_account:
+  description: "Cập nhật tài khoản ngân hàng liên kết (zca-js 2.2.0)."
+  fields:
+    account_selection:
+      required: true
+      description: Số điện thoại hoặc ownId của tài khoản Zalo.
+      selector:
+        text: null
+    account_id:
+      required: true
+      description: "accountId (zca-js 2.2.0)."
+      selector:
+        number: null
+    bin_bank:
+      required: true
+      description: "binBank (zca-js 2.2.0)."
+      selector:
+        number: null
+    num_acc_bank:
+      required: true
+      description: "numAccBank (zca-js 2.2.0)."
+      selector:
+        text: null
+    name_acc_bank:
+      required: true
+      description: "nameAccBank (zca-js 2.2.0)."
+      selector:
+        text: null
+
+delete_bank_account:
+  description: "Xóa tài khoản ngân hàng liên kết (zca-js 2.2.0)."
+  fields:
+    account_selection:
+      required: true
+      description: Số điện thoại hoặc ownId của tài khoản Zalo.
+      selector:
+        text: null
+    account_id:
+      required: true
+      description: "accountId (zca-js 2.2.0)."
+      selector:
+        number: null
+    is_default:
+      required: true
+      description: "isDefault (zca-js 2.2.0)."
+      selector:
+        boolean: null
+
+get_list_bank:
+  description: "Danh sách ngân hàng hỗ trợ (zca-js 2.2.0)."
+  fields:
+    account_selection:
+      required: true
+      description: Số điện thoại hoặc ownId của tài khoản Zalo.
+      selector:
+        text: null
+
+get_list_bank_account:
+  description: "Danh sách tài khoản ngân hàng đã liên kết (zca-js 2.2.0)."
+  fields:
+    account_selection:
+      required: true
+      description: Số điện thoại hoặc ownId của tài khoản Zalo.
+      selector:
+        text: null
+    page:
+      required: false
+      description: "page (zca-js 2.2.0)."
+      selector:
+        number: null
+    limit:
+      required: false
+      description: "limit (zca-js 2.2.0)."
+      selector:
+        number: null
+
+get_list_device:
+  description: "Lấy danh sách thiết bị liên kết Zalo (dữ liệu nhạy cảm)."
+  fields:
+    account_selection:
+      required: true
+      description: Số điện thoại hoặc ownId của tài khoản Zalo.
+      selector:
+        text: null
+
+lost_focus:
+  description: "Gửi thông báo ứng dụng mất focus (zca-js 2.2.0)."
+  fields:
+    account_selection:
+      required: true
+      description: Số điện thoại hoặc ownId của tài khoản Zalo.
+      selector:
+        text: null
+
+register_catalog:
+  description: "Bật hoặc tắt đăng ký catalog (zca-js 2.2.0)."
+  fields:
+    account_selection:
+      required: true
+      description: Số điện thoại hoặc ownId của tài khoản Zalo.
+      selector:
+        text: null
+    enable:
+      required: true
+      description: "enable (zca-js 2.2.0)."
+      selector:
+        boolean: null
+
+scan_url:
+  description: "Kiểm tra URL bằng API scanURL của Zalo (không phải bộ quét bảo mật độc lập)."
+  fields:
+    account_selection:
+      required: true
+      description: Số điện thoại hoặc ownId của tài khoản Zalo.
+      selector:
+        text: null
+    url:
+      required: true
+      description: "url (zca-js 2.2.0)."
+      selector:
+        text: null

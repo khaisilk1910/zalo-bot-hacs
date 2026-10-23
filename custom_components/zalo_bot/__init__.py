@@ -15,9 +15,11 @@ from typing import Any
 import requests
 from requests.adapters import HTTPAdapter
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.exceptions import ConfigEntryError, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from . import (
     account_features,
@@ -30,6 +32,7 @@ from . import (
     reminder_features,
     sticker_features,
     user_features,
+    zca_v22_features,
 )
 
 from .diagnostics import log_event, payload_summary, safe_text
@@ -48,6 +51,7 @@ from .const import (
     DEFAULT_MARKDOWN_ENABLED,
     DOMAIN,
     PLATFORMS,
+    SIGNAL_NOTIFICATION_TOGGLE,
     SERVICE_ADD_PROXY_SCHEMA,
     SERVICE_REMOVE_PROXY_SCHEMA,
     SERVICE_GET_PROXIES_SCHEMA,
@@ -146,6 +150,15 @@ from .const import (
     SERVICE_SET_HIDDEN_CONVERSATIONS_SCHEMA,
     SERVICE_GET_LOGIN_QR_SCHEMA,
     SERVICE_GET_SCHEDULED_RECALLS_SCHEMA,
+    SERVICE_CREATE_BANK_ACCOUNT_SCHEMA,
+    SERVICE_UPDATE_BANK_ACCOUNT_SCHEMA,
+    SERVICE_DELETE_BANK_ACCOUNT_SCHEMA,
+    SERVICE_GET_LIST_BANK_SCHEMA,
+    SERVICE_GET_LIST_BANK_ACCOUNT_SCHEMA,
+    SERVICE_GET_LIST_DEVICE_SCHEMA,
+    SERVICE_LOST_FOCUS_SCHEMA,
+    SERVICE_REGISTER_CATALOG_SCHEMA,
+    SERVICE_SCAN_URL_SCHEMA,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -210,6 +223,8 @@ class TimeoutSession(requests.Session):
                     f"Zalo Server trả về dữ liệu đăng nhập không hợp lệ (HTTP {resp.status_code})"
                 ) from err
 
+            if not isinstance(data, dict):
+                raise ConnectionError("Zalo Server trả về JSON đăng nhập không đúng cấu trúc")
             if resp.status_code != 200 or data.get("success") is not True:
                 self._authenticated_at = 0.0
                 raise ConnectionError(
@@ -341,6 +356,16 @@ WWW_DIR: str | None = None
 PUBLIC_DIR: str | None = None
 
 SERVICE_DEFINITIONS = (
+    # zca-js 2.2.0 actions: no SDK/network traffic is triggered on registration.
+    ("create_bank_account", zca_v22_features.make_handler("createBankAccount", {'bin_bank': 'binBank', 'num_acc_bank': 'numAccBank', 'name_acc_bank': 'nameAccBank'}), SERVICE_CREATE_BANK_ACCOUNT_SCHEMA),
+    ("update_bank_account", zca_v22_features.make_handler("updateBankAccount", {'account_id': 'accountId', 'bin_bank': 'binBank', 'num_acc_bank': 'numAccBank', 'name_acc_bank': 'nameAccBank'}), SERVICE_UPDATE_BANK_ACCOUNT_SCHEMA),
+    ("delete_bank_account", zca_v22_features.make_handler("deleteBankAccount", {'account_id': 'accountId', 'is_default': 'isDefault'}), SERVICE_DELETE_BANK_ACCOUNT_SCHEMA),
+    ("get_list_bank", zca_v22_features.make_handler("getListBank", {}), SERVICE_GET_LIST_BANK_SCHEMA),
+    ("get_list_bank_account", zca_v22_features.make_handler("getListBankAccount", {'page': 'page', 'limit': 'limit'}), SERVICE_GET_LIST_BANK_ACCOUNT_SCHEMA),
+    ("get_list_device", zca_v22_features.make_handler("getListDevice", {}), SERVICE_GET_LIST_DEVICE_SCHEMA),
+    ("lost_focus", zca_v22_features.make_handler("lostFocus", {}), SERVICE_LOST_FOCUS_SCHEMA),
+    ("register_catalog", zca_v22_features.make_handler("registerCatalog", {'enable': 'enable'}), SERVICE_REGISTER_CATALOG_SCHEMA),
+    ("scan_url", zca_v22_features.make_handler("scanURL", {'url': 'url'}), SERVICE_SCAN_URL_SCHEMA),
     ("send_message", chat_features.async_send_message_service, SERVICE_SEND_MESSAGE_SCHEMA),
     ("get_scheduled_recalls", chat_features.async_get_scheduled_recalls_service, SERVICE_GET_SCHEDULED_RECALLS_SCHEMA),
     ("send_file", chat_features.async_send_file_service, SERVICE_SEND_FILE_SCHEMA),
@@ -449,7 +474,7 @@ def get_device_info() -> DeviceInfo:
         name="Zalo Bot",
         manufacturer="Smarthome Black",
         model="Zalo Bot",
-        sw_version="2026.10.09.1800",
+        sw_version="2026.10.23.1200",
     )
 
 
@@ -468,7 +493,14 @@ def _make_service_handler(
     """Wrap a feature service so services can be registered in async_setup."""
 
     async def _handle(call: ServiceCall):
-        if not zalo_server or session is None:
+        if (
+            not zalo_server
+            or session is None
+            or not any(
+                entry.state is ConfigEntryState.LOADED
+                for entry in hass.config_entries.async_entries(DOMAIN)
+            )
+        ):
             raise ServiceValidationError(
                 "Zalo Bot chưa có config entry đang hoạt động. "
                 "Hãy cấu hình hoặc tải lại integration Zalo Bot."
@@ -482,11 +514,21 @@ def _make_service_handler(
                       error_type=type(err).__name__, error=safe_text(err),
                       duration_ms=round((time.monotonic() - start) * 1000))
             raise
+        except requests.HTTPError as err:
+            code = err.response.status_code if err.response is not None else None
+            log_event(logging.ERROR, 'service.http_failed', service=service_name,
+                      http_status=code, error=safe_text(err),
+                      duration_ms=round((time.monotonic() - start) * 1000))
+            if code in (400, 404, 409, 422):
+                raise ServiceValidationError(str(err)) from err
+            raise HomeAssistantError(str(err)) from err
         except (requests.RequestException, ConnectionError, TimeoutError) as err:
             log_event(logging.ERROR, 'service.transport_failed', service=service_name,
                       error_type=type(err).__name__, error=safe_text(err),
                       duration_ms=round((time.monotonic() - start) * 1000))
             raise HomeAssistantError(f"Không thể giao tiếp với Zalo Server: {err}") from err
+        except (KeyError, ValueError) as err:
+            raise ServiceValidationError(f"Dữ liệu action {service_name} không hợp lệ: {err}") from err
         except Exception as err:
             log_event(logging.ERROR, 'service.internal_failed', service=service_name,
                       error_type=type(err).__name__, error=safe_text(err),
@@ -513,7 +555,17 @@ def _make_service_handler(
         log_event(logging.DEBUG, 'service.completed', service=service_name,
                   duration_ms=round((time.monotonic() - start) * 1000),
                   result_status=(result.get('deliveryStatus') or result.get('status') if isinstance(result, dict) else None))
-        return result if call.return_response else None
+        if isinstance(result, dict) and "text" in result and set(result) == {"text"}:
+            # Do not silently mark an HTTP 200 HTML page as an action success.
+            raise HomeAssistantError(
+                f"Zalo Server trả về phản hồi không phải JSON cho action {service_name}"
+            )
+        if not call.return_response:
+            return None
+        if isinstance(result, dict):
+            return result
+        # HA requires ServiceResponse to be a JSON-serializable dict.
+        return {"data": result}
 
     return _handle
 
@@ -548,17 +600,15 @@ async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
     hass.data[DOMAIN][CONF_MARKDOWN_COLOR] = DEFAULT_MARKDOWN_COLOR
 
     global session, zalo_server, _admin_user, _admin_pass, WWW_DIR, PUBLIC_DIR
-    zalo_server = str(config.get(CONF_ZALO_SERVER) or "").rstrip("/")
+    if not config.get(CONF_ZALO_SERVER):
+        raise ConfigEntryError("Không tìm thấy URL Zalo Server trong config entry")
+    zalo_server = str(config[CONF_ZALO_SERVER]).rstrip("/")
     _admin_user = config.get(CONF_USERNAME, "admin")
     _admin_pass = config.get(CONF_PASSWORD, "admin")
     session = TimeoutSession(zalo_server, _admin_user, _admin_pass) if zalo_server else None
 
     hass.data[DOMAIN][entry.entry_id] = config
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
-
-    if not zalo_server:
-        _LOGGER.error("Không tìm thấy URL Zalo Server. Vui lòng kiểm tra cấu hình.")
-        return False
 
     config_dir = hass.config.path()
     WWW_DIR = os.path.join(config_dir, "www")
@@ -576,6 +626,7 @@ async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
     reminder_features.set_globals(session, zalo_server)
     quickmsg_features.set_globals(session, zalo_server)
     login_qr_service.set_globals(session, zalo_server)
+    zca_v22_features.set_globals(session, zalo_server)
 
     log_event(logging.INFO, 'integration.setup', entry_id_hash=hashlib.sha256(entry.entry_id.encode()).hexdigest()[:12],
               server_host=urlsplit(zalo_server).hostname, network_wait=False)
@@ -595,8 +646,18 @@ async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
     return True
 
 
-async def _async_update_listener(hass: HomeAssistant, entry) -> None:
-    """Reload the config entry when options change."""
+async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Apply notification preference instantly; reload only network settings."""
+    previous = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    updated = {**entry.data, **entry.options}
+    if isinstance(previous, dict):
+        keys = previous.keys() | updated.keys()
+        changed = {key for key in keys if previous.get(key) != updated.get(key)}
+        if changed <= {CONF_ENABLE_NOTIFICATIONS}:
+            enabled = bool(updated.get(CONF_ENABLE_NOTIFICATIONS, DEFAULT_ENABLE_NOTIFICATIONS))
+            previous[CONF_ENABLE_NOTIFICATIONS] = enabled
+            async_dispatcher_send(hass, SIGNAL_NOTIFICATION_TOGGLE, enabled)
+            return
     await hass.config_entries.async_reload(entry.entry_id)
 
 
@@ -610,6 +671,16 @@ async def async_unload_entry(hass: HomeAssistant, entry) -> bool:
         global session, zalo_server, _admin_user, _admin_pass
         if session is not None:
             await hass.async_add_executor_job(session.close)
+        chat_features.set_globals(None, None)
+        group_features.set_globals(None, None)
+        user_features.set_globals(hass, None, None)
+        account_features.set_globals(hass, None, None)
+        misc_features.set_globals(None, None)
+        sticker_features.set_globals(None, None)
+        reminder_features.set_globals(None, None)
+        quickmsg_features.set_globals(None, None)
+        login_qr_service.set_globals(None, None)
+        zca_v22_features.set_globals(None, None)
         session = None
         zalo_server = None
         _admin_user = None

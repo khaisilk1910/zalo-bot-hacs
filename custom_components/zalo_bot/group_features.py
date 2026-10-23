@@ -24,7 +24,7 @@ async def async_create_group_service(hass, call, zalo_login):
     """Dịch vụ tạo nhóm mới."""
     _LOGGER.debug("Dịch vụ async_create_group được gọi với: %s", call.data)
     try:
-        members_list = call.data["members"].split(",") if call.data["members"] else []
+        members_list = [value.strip() for value in call.data["members"].split(",") if value.strip()]
         payload = {
             "members": members_list,
             "name": call.data.get("name"),
@@ -51,7 +51,7 @@ async def async_get_group_info_service(hass, call, zalo_login):
     _LOGGER.debug("Dịch vụ async_get_group_info được gọi với: %s", call.data)
     try:
         group_id = call.data.get("group_id", "")
-        account_selection = call.data.get("account_selection", "") or "default"  # Logic mặc định
+        account_selection = call.data["account_selection"]
         group_id_list = (
             group_id.split(",") if group_id else []
         )

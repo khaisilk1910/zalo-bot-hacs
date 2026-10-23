@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Kết nối Zalo Server",
-        "description": "Nhập địa chỉ Zalo Server và tài khoản quản trị. Có thể dùng port tùy chỉnh, ví dụ http://192.168.1.10:3100.",
+        "description": "Nhập địa chỉ Zalo Server và tài khoản quản trị. Có thể dùng port tùy chỉnh, ví dụ http://192.168.1.10:3000.",
         "data": {
           "zalo_server": "Địa chỉ Zalo Server",
           "username": "Tên đăng nhập",
@@ -21,7 +21,8 @@
     },
     "error": {
       "cannot_connect": "Không thể kết nối tới Zalo Server.",
-      "invalid_auth": "Tên đăng nhập hoặc mật khẩu không đúng."
+      "invalid_auth": "Tên đăng nhập hoặc mật khẩu không đúng.",
+      "invalid_url": "Địa chỉ hoặc cổng Zalo Server không hợp lệ."
     },
     "abort": {
       "already_configured": "Zalo Bot đã được cấu hình."
@@ -48,7 +49,8 @@
     },
     "error": {
       "cannot_connect": "Không thể kết nối tới Zalo Server.",
-      "invalid_auth": "Tên đăng nhập hoặc mật khẩu không đúng."
+      "invalid_auth": "Tên đăng nhập hoặc mật khẩu không đúng.",
+      "invalid_url": "Địa chỉ hoặc cổng Zalo Server không hợp lệ."
     }
   },
   "services": {
@@ -168,6 +170,10 @@
         "account_selection": {
           "name": "Tài khoản Zalo",
           "description": "Số ĐT hoặc OwnID của bot"
+        },
+        "avatar_size": {
+          "name": "Kích thước ảnh đại diện",
+          "description": "Chọn small, medium, large hoặc extraLarge; medium và extraLarge đang được thử nghiệm."
         }
       }
     },
@@ -182,6 +188,10 @@
         "account_selection": {
           "name": "Tài khoản Zalo",
           "description": "Số ĐT hoặc OwnID của bot"
+        },
+        "avatar_size": {
+          "name": "Kích thước ảnh đại diện",
+          "description": "Chọn small, medium, large hoặc extraLarge; medium và extraLarge đang được thử nghiệm."
         }
       }
     },
@@ -548,6 +558,10 @@
         "type": {
           "name": "Loại hội thoại",
           "description": "Loại nhắc nhở: 0=user, 1=group (mặc định 0)"
+        },
+        "content": {
+          "name": "Nội dung cũ",
+          "description": "Giữ tương thích automation cũ; SDK Zalo hiện tại không sử dụng."
         }
       }
     },
@@ -642,6 +656,18 @@
         "account_selection": {
           "name": "Tài khoản Zalo",
           "description": "Số điện thoại hoặc ID tài khoản"
+        },
+        "avatar_size": {
+          "name": "Kích thước ảnh đại diện",
+          "description": "Chọn small, medium, large hoặc extraLarge; medium và extraLarge đang được thử nghiệm."
+        },
+        "count": {
+          "name": "Số lượng bạn bè",
+          "description": "Số bạn bè cần lấy trong một trang, từ 1 đến 20000."
+        },
+        "page": {
+          "name": "Trang",
+          "description": "Trang danh sách bạn bè, từ 1 đến 1000000."
         }
       }
     },
@@ -900,6 +926,10 @@
         "account_selection": {
           "name": "Tài khoản Zalo",
           "description": "Số điện thoại hoặc ID tài khoản"
+        },
+        "biz": {
+          "name": "Thông tin doanh nghiệp",
+          "description": "Thông tin doanh nghiệp tùy chọn ở dạng đối tượng JSON."
         }
       }
     },
@@ -1726,6 +1756,10 @@
         "type": {
           "name": "Loại cuộc trò chuyện",
           "description": "0/user cho trò chuyện cá nhân; 1/group cho trò chuyện nhóm."
+        },
+        "dest_type": {
+          "name": "Loại người nhận",
+          "description": "3: Tài khoản người dùng; 5: Trang Zalo."
         }
       }
     },
@@ -1745,6 +1779,148 @@
         "limit": {
           "name": "Số lịch tối đa",
           "description": "Số lượng mục cần liệt kê."
+        }
+      }
+    },
+    "create_bank_account": {
+      "name": "Thêm tài khoản ngân hàng",
+      "description": "Liên kết tài khoản ngân hàng với tài khoản Zalo đã chọn.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Số điện thoại hoặc ownId tài khoản Zalo."
+        },
+        "bin_bank": {
+          "name": "Mã BIN ngân hàng",
+          "description": "Mã định danh ngân hàng dạng số."
+        },
+        "num_acc_bank": {
+          "name": "Số tài khoản ngân hàng",
+          "description": "3–34 chữ số; giữ kiểu chuỗi để không mất số 0 đầu."
+        },
+        "name_acc_bank": {
+          "name": "Tên chủ tài khoản",
+          "description": "Tên chủ tài khoản ngân hàng."
+        }
+      }
+    },
+    "update_bank_account": {
+      "name": "Cập nhật tài khoản ngân hàng",
+      "description": "Cập nhật tài khoản ngân hàng đã liên kết.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Số điện thoại hoặc ownId tài khoản Zalo."
+        },
+        "account_id": {
+          "name": "ID liên kết ngân hàng",
+          "description": "Mã định danh của tài khoản ngân hàng đã liên kết."
+        },
+        "bin_bank": {
+          "name": "Mã BIN ngân hàng",
+          "description": "Mã định danh ngân hàng dạng số."
+        },
+        "num_acc_bank": {
+          "name": "Số tài khoản ngân hàng",
+          "description": "3–34 chữ số; giữ kiểu chuỗi để không mất số 0 đầu."
+        },
+        "name_acc_bank": {
+          "name": "Tên chủ tài khoản",
+          "description": "Tên chủ tài khoản ngân hàng."
+        }
+      }
+    },
+    "delete_bank_account": {
+      "name": "Xóa tài khoản ngân hàng",
+      "description": "Xóa tài khoản ngân hàng đã liên kết.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Số điện thoại hoặc ownId tài khoản Zalo."
+        },
+        "account_id": {
+          "name": "ID liên kết ngân hàng",
+          "description": "Mã định danh của tài khoản ngân hàng đã liên kết."
+        },
+        "is_default": {
+          "name": "Tài khoản mặc định",
+          "description": "Tài khoản bị xóa có là mặc định không."
+        }
+      }
+    },
+    "get_list_bank": {
+      "name": "Danh sách ngân hàng",
+      "description": "Lấy danh sách ngân hàng mà Zalo hỗ trợ.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Số điện thoại hoặc ownId tài khoản Zalo."
+        }
+      }
+    },
+    "get_list_bank_account": {
+      "name": "Danh sách tài khoản ngân hàng",
+      "description": "Lấy danh sách tài khoản ngân hàng liên kết.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Số điện thoại hoặc ownId tài khoản Zalo."
+        },
+        "page": {
+          "name": "Trang",
+          "description": "Bắt đầu từ trang số 0."
+        },
+        "limit": {
+          "name": "Số lượng",
+          "description": "Tối đa 1–100 tài khoản mỗi trang."
+        }
+      }
+    },
+    "get_list_device": {
+      "name": "Danh sách thiết bị liên kết",
+      "description": "Lấy danh sách thiết bị Zalo; có thể chứa dữ liệu nhạy cảm.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Số điện thoại hoặc ownId tài khoản Zalo."
+        }
+      }
+    },
+    "lost_focus": {
+      "name": "Thông báo mất focus",
+      "description": "Thông báo ứng dụng mất focus đến Zalo.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Số điện thoại hoặc ownId tài khoản Zalo."
+        }
+      }
+    },
+    "register_catalog": {
+      "name": "Đăng ký catalog",
+      "description": "Bật hoặc tắt đăng ký catalog.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Số điện thoại hoặc ownId tài khoản Zalo."
+        },
+        "enable": {
+          "name": "Bật",
+          "description": "Bật hoặc tắt đăng ký catalog."
+        }
+      }
+    },
+    "scan_url": {
+      "name": "Quét URL qua Zalo",
+      "description": "Gọi scanURL của Zalo; không thay thế trình quét an ninh.",
+      "fields": {
+        "account_selection": {
+          "name": "Tài khoản Zalo",
+          "description": "Số điện thoại hoặc ownId tài khoản Zalo."
+        },
+        "url": {
+          "name": "URL",
+          "description": "Đường dẫn HTTP hoặc HTTPS để Zalo kiểm tra."
         }
       }
     }

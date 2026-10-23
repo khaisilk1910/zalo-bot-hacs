@@ -25,6 +25,8 @@ async def async_find_user_service(hass, call, zalo_login):
             "phone": call.data["phone"],
             "accountSelection": call.data["account_selection"]
         }
+        if "avatar_size" in call.data:
+            payload["avatarSize"] = call.data["avatar_size"]
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/findUserByAccount", json=payload)
         )
@@ -47,6 +49,8 @@ async def async_get_user_info_service(hass, call, zalo_login):
             "userId": call.data["user_id"],
             "accountSelection": call.data["account_selection"]
         }
+        if "avatar_size" in call.data:
+            payload["avatarSize"] = call.data["avatar_size"]
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/getUserInfoByAccount", json=payload)
         )
@@ -157,6 +161,9 @@ async def async_get_all_friends_service(hass, call, zalo_login):
         payload = {
             "accountSelection": call.data["account_selection"]
         }
+        for key, remote in (("avatar_size", "avatarSize"), ("count", "count"), ("page", "page")):
+            if key in call.data:
+                payload[remote] = call.data[key]
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/getAllFriendsByAccount", json=payload)
         )
@@ -317,6 +324,8 @@ async def async_update_profile_service(hass, call, zalo_login):
         if "gender" in call.data:
             payload["gender"] = int(call.data["gender"])
 
+        if "biz" in call.data:
+            payload["biz"] = call.data["biz"]
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/updateProfileByAccount", json=payload)
         )

@@ -35,10 +35,7 @@ async def show_result_notification(hass, service_name, resp, error=None):
             if error:
                 _LOGGER.debug(f"Thông báo bị tắt. Lỗi khi thực hiện {service_name}: {str(error)}")
             elif resp:
-                _LOGGER.info(
-                    f"Thông báo bị tắt. Kết quả {service_name}: "
-                    f"{resp.text if hasattr(resp, 'text') else str(resp)}"
-                )
+                _LOGGER.debug("Thông báo kết quả của %s đã tắt.", service_name)
             return
 
         if error:
@@ -58,39 +55,41 @@ async def show_result_notification(hass, service_name, resp, error=None):
             success = resp_json.get("success", False)
 
             ttl_status = resp_json.get("messageTtl")
+            ttl_message = ""
             if success and isinstance(ttl_status, dict):
                 state = ttl_status.get("status", "unknown")
                 if state not in ("disabled", "scheduled", "awaiting_cli_msg_id"):
-                    message = (
+                    ttl_message = (
                         "Tin nhắn đã gửi, nhưng KHÔNG lên lịch thu hồi: "
                         + str(ttl_status.get("error") or state)
                     )
                 elif state == "awaiting_cli_msg_id":
-                    message = ("Tin nhắn đã gửi; đang chờ cliMsgId từ listener để lên lịch thu hồi. "
+                    ttl_message = ("Tin nhắn đã gửi; đang chờ cliMsgId từ listener để lên lịch thu hồi. "
                                "Kiểm tra zalo_bot.get_scheduled_recalls.")
                 elif state == "scheduled":
-                    message = ("Tin nhắn đã gửi và lịch thu hồi được lưu; "
+                    ttl_message = ("Tin nhắn đã gửi và lịch thu hồi được lưu; "
                                "thu hồi thực tế vẫn phụ thuộc giới hạn Zalo.")
 
-            # Lấy thông tin chi tiết từ kết quả API
-            message = resp_json.get("message", "")
+            # Preserve the TTL warning above; never overwrite it with an
+            # unrelated server message. API data may be list/scalar/null.
+            message = ttl_message or resp_json.get("message", "")
             data = resp_json.get("data", {})
 
             # Nếu có dữ liệu và không có message, tạo thông tin chi tiết hơn
-            if success and data and not isinstance(ttl_status, dict):
+            if success and data and not ttl_message:
                 details = []
 
                 # Thông tin người dùng
-                if "display_name" in data:
+                if isinstance(data, dict) and "display_name" in data:
                     details.append(f"Tên: {data.get('display_name', '')}")
-                if "zalo_name" in data:
+                if isinstance(data, dict) and "zalo_name" in data:
                     details.append(f"Zalo Name: {data.get('zalo_name', '')}")
-                if "uid" in data:
+                if isinstance(data, dict) and "uid" in data:
                     details.append(f"UID: {data.get('uid', '')}")
-                if "gender" in data:
+                if isinstance(data, dict) and "gender" in data:
                     gender = "Nam" if data.get("gender") == 1 else "Nữ" if data.get("gender") == 2 else "Không xác định"
                     details.append(f"Giới tính: {gender}")
-                if "sdob" in data:
+                if isinstance(data, dict) and "sdob" in data:
                     details.append(f"Ngày sinh: {data.get('sdob', '')}")
 
                 # Thông tin tài khoản sử dụng
@@ -106,7 +105,7 @@ async def show_result_notification(hass, service_name, resp, error=None):
                     details.append(f"Tìm thấy {len(data)} kết quả")
 
                 # Nếu vẫn không có chi tiết cụ thể, thử lấy các giá trị đơn giản
-                if not details:
+                if not details and isinstance(data, dict):
                     count = 0
                     for key, value in data.items():
                         if count < 5 and isinstance(value, (str, int, float, bool)):

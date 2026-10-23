@@ -34,6 +34,35 @@ ZALO_ID_SCHEMA = vol.All(normalize_zalo_id)
 CHAT_AUTO_DELETE_TTL_VALUES = ("off", "1d", "7d", "14d", 0, 86400000, 604800000, 1209600000)
 CHAT_AUTO_DELETE_TTL_SCHEMA = vol.In(CHAT_AUTO_DELETE_TTL_VALUES)
 
+# zca-js v2.2.0: keep these schema checks independent of remote I/O.
+_ZCA_V22_ACCOUNT = {vol.Required("account_selection"): cv.string}
+SERVICE_CREATE_BANK_ACCOUNT_SCHEMA = vol.Schema({**_ZCA_V22_ACCOUNT,
+    vol.Required("bin_bank"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999999)),
+    vol.Required("num_acc_bank"): vol.Match(r"^[0-9]{3,34}$"),
+    vol.Required("name_acc_bank"): vol.All(cv.string, vol.Length(min=1, max=120)),
+})
+SERVICE_UPDATE_BANK_ACCOUNT_SCHEMA = SERVICE_CREATE_BANK_ACCOUNT_SCHEMA.extend({
+    vol.Required("account_id"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+})
+SERVICE_DELETE_BANK_ACCOUNT_SCHEMA = vol.Schema({**_ZCA_V22_ACCOUNT,
+    vol.Required("account_id"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+    vol.Required("is_default"): bool,
+})
+SERVICE_GET_LIST_BANK_SCHEMA = vol.Schema(_ZCA_V22_ACCOUNT)
+SERVICE_GET_LIST_BANK_ACCOUNT_SCHEMA = vol.Schema({**_ZCA_V22_ACCOUNT,
+    vol.Optional("page", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=100000)),
+    vol.Optional("limit", default=20): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
+})
+SERVICE_GET_LIST_DEVICE_SCHEMA = vol.Schema(_ZCA_V22_ACCOUNT)
+SERVICE_LOST_FOCUS_SCHEMA = vol.Schema(_ZCA_V22_ACCOUNT)
+SERVICE_REGISTER_CATALOG_SCHEMA = vol.Schema({**_ZCA_V22_ACCOUNT, vol.Required("enable"): bool})
+SERVICE_SCAN_URL_SCHEMA = vol.Schema({**_ZCA_V22_ACCOUNT,
+    vol.Required("url"): vol.All(cv.url, vol.Length(max=2048)),
+})
+
+# Avatar sizes supported by zca-js 2.2.0 (medium/extraLarge are experimental).
+AVATAR_SIZE_SCHEMA = vol.In(("small", "medium", "large", "extraLarge", "120", "180", "240", "360"))
+
 # Schema cho các service
 SERVICE_SEND_MESSAGE_SCHEMA = vol.Schema({
     vol.Required("message"): cv.string,
@@ -70,102 +99,104 @@ SERVICE_SEND_IMAGE_SCHEMA = vol.Schema({
 SERVICE_GET_LOGGED_ACCOUNTS_SCHEMA = vol.Schema({})
 
 SERVICE_GET_ACCOUNT_DETAILS_SCHEMA = vol.Schema({
-    vol.Optional("own_id", default=""): ZALO_ID_SCHEMA,
+    vol.Required("own_id"): ZALO_ID_SCHEMA,
 })
 
 SERVICE_FIND_USER_SCHEMA = vol.Schema({
-    vol.Optional("phone", default=""): cv.string,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("phone"): cv.string,
+    vol.Required("account_selection"): cv.string,
+    vol.Optional("avatar_size"): AVATAR_SIZE_SCHEMA,
 })
 
 SERVICE_GET_USER_INFO_SCHEMA = vol.Schema({
-    vol.Optional("user_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("user_id"): ZALO_ID_SCHEMA,
+    vol.Required("account_selection"): cv.string,
+    vol.Optional("avatar_size"): AVATAR_SIZE_SCHEMA,
 })
 
 SERVICE_SEND_FRIEND_REQUEST_SCHEMA = vol.Schema({
-    vol.Optional("user_id", default=""): ZALO_ID_SCHEMA,
+    vol.Required("user_id"): ZALO_ID_SCHEMA,
     vol.Optional("message", default="Xin chào, hãy kết bạn với tôi!"): cv.string,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("account_selection"): cv.string,
 })
 
 SERVICE_CREATE_GROUP_SCHEMA = vol.Schema({
-    vol.Optional("members", default=""): cv.string,
+    vol.Required("members"): cv.string,
     vol.Optional("name", default=""): cv.string,
     vol.Optional("avatar_path", default=""): cv.string,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("account_selection"): cv.string,
 })
 
 SERVICE_GET_GROUP_INFO_SCHEMA = vol.Schema({
-    vol.Optional("group_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("group_id"): ZALO_ID_SCHEMA,
+    vol.Required("account_selection"): cv.string,
 })
 
 SERVICE_ADD_USER_TO_GROUP_SCHEMA = vol.Schema({
-    vol.Optional("group_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("member_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("group_id"): ZALO_ID_SCHEMA,
+    vol.Required("member_id"): ZALO_ID_SCHEMA,
+    vol.Required("account_selection"): cv.string,
 })
 
 SERVICE_REMOVE_USER_FROM_GROUP_SCHEMA = vol.Schema({
-    vol.Optional("group_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("member_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("group_id"): ZALO_ID_SCHEMA,
+    vol.Required("member_id"): ZALO_ID_SCHEMA,
+    vol.Required("account_selection"): cv.string,
 })
 
 SERVICE_SEND_IMAGE_TO_USER_SCHEMA = vol.Schema({
-    vol.Optional("image_path", default=""): cv.string,
-    vol.Optional("thread_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("image_path"): cv.string,
+    vol.Required("thread_id"): ZALO_ID_SCHEMA,
+    vol.Required("account_selection"): cv.string,
     vol.Optional("ttl"): MESSAGE_TTL_SCHEMA,
 })
 
 SERVICE_SEND_IMAGES_TO_USER_SCHEMA = vol.Schema({
-    vol.Optional("image_paths", default=""): cv.string,
-    vol.Optional("thread_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("image_paths"): cv.string,
+    vol.Required("thread_id"): ZALO_ID_SCHEMA,
+    vol.Required("account_selection"): cv.string,
     vol.Optional("ttl"): MESSAGE_TTL_SCHEMA,
 })
 
 SERVICE_SEND_IMAGE_TO_GROUP_SCHEMA = vol.Schema({
-    vol.Optional("image_path", default=""): cv.string,
-    vol.Optional("thread_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("image_path"): cv.string,
+    vol.Required("thread_id"): ZALO_ID_SCHEMA,
+    vol.Required("account_selection"): cv.string,
     vol.Optional("ttl"): MESSAGE_TTL_SCHEMA,
 })
 
 SERVICE_SEND_IMAGES_TO_GROUP_SCHEMA = vol.Schema({
-    vol.Optional("image_paths", default=""): cv.string,
-    vol.Optional("thread_id", default=""): ZALO_ID_SCHEMA,
-    vol.Optional("account_selection", default=""): cv.string,
+    vol.Required("image_paths"): cv.string,
+    vol.Required("thread_id"): ZALO_ID_SCHEMA,
+    vol.Required("account_selection"): cv.string,
     vol.Optional("ttl"): MESSAGE_TTL_SCHEMA,
 })
 
 SERVICE_GET_ACCOUNT_WEBHOOKS_SCHEMA = vol.Schema({})
 
 SERVICE_GET_ACCOUNT_WEBHOOK_SCHEMA = vol.Schema({
-    vol.Optional("own_id", default=""): ZALO_ID_SCHEMA,
+    vol.Required("own_id"): ZALO_ID_SCHEMA,
 })
 
 SERVICE_SET_ACCOUNT_WEBHOOK_SCHEMA = vol.Schema({
-    vol.Optional("own_id", default=""): ZALO_ID_SCHEMA,
+    vol.Required("own_id"): ZALO_ID_SCHEMA,
     vol.Optional("message_webhook_url", default=""): cv.string,
     vol.Optional("group_event_webhook_url", default=""): cv.string,
     vol.Optional("reaction_webhook_url", default=""): cv.string,
 })
 
 SERVICE_DELETE_ACCOUNT_WEBHOOK_SCHEMA = vol.Schema({
-    vol.Optional("own_id", default=""): ZALO_ID_SCHEMA,
+    vol.Required("own_id"): ZALO_ID_SCHEMA,
 })
 
 SERVICE_GET_PROXIES_SCHEMA = vol.Schema({})
 
 SERVICE_ADD_PROXY_SCHEMA = vol.Schema({
-    vol.Optional("proxy_url", default=""): cv.string,
+    vol.Required("proxy_url"): cv.string,
 })
 
 SERVICE_REMOVE_PROXY_SCHEMA = vol.Schema({
-    vol.Optional("proxy_url", default=""): cv.string,
+    vol.Required("proxy_url"): cv.string,
 })
 
 SERVICE_ACCEPT_FRIEND_REQUEST_SCHEMA = vol.Schema({
@@ -238,6 +269,9 @@ SERVICE_SEND_VOICE_SCHEMA = vol.Schema({
 
 SERVICE_GET_ALL_FRIENDS_SCHEMA = vol.Schema({
     vol.Required("account_selection"): cv.string,
+    vol.Optional("avatar_size"): AVATAR_SIZE_SCHEMA,
+    vol.Optional("count"): vol.All(vol.Coerce(int), vol.Range(min=1, max=20000)),
+    vol.Optional("page"): vol.All(vol.Coerce(int), vol.Range(min=1, max=1000000)),
 })
 
 SERVICE_GET_RECEIVED_FRIEND_REQUESTS_SCHEMA = vol.Schema({
@@ -324,10 +358,11 @@ SERVICE_LEAVE_GROUP_SCHEMA = vol.Schema({
 })
 
 SERVICE_UPDATE_PROFILE_SCHEMA = vol.Schema({
-    vol.Optional("name"): cv.string,
-    vol.Optional("dob"): cv.string,
-    vol.Optional("gender", default="0"): cv.string,
+    vol.Required("name"): cv.string,
+    vol.Required("dob"): cv.string,
+    vol.Required("gender"): cv.string,
     vol.Required("account_selection"): cv.string,
+    vol.Optional("biz"): dict,
 })
 
 SERVICE_UPDATE_SETTINGS_SCHEMA = vol.Schema({
@@ -603,6 +638,7 @@ SERVICE_SEND_TYPING_EVENT_SCHEMA = vol.Schema({
     vol.Required("thread_id"): ZALO_ID_SCHEMA,
     vol.Optional("type", default="0"): cv.string,
     vol.Required("account_selection"): cv.string,
+    vol.Optional("dest_type"): vol.In((3, 5, "3", "5")),
 })
 
 SERVICE_GET_LOGIN_QR_SCHEMA = vol.Schema({})

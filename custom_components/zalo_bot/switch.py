@@ -8,6 +8,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from . import get_device_info
 from .const import (
@@ -15,6 +16,7 @@ from .const import (
     CONF_MARKDOWN_ENABLED,
     DEFAULT_ENABLE_NOTIFICATIONS,
     DEFAULT_MARKDOWN_ENABLED,
+    SIGNAL_NOTIFICATION_TOGGLE,
     DOMAIN,
 )
 
@@ -59,8 +61,14 @@ class ZaloBotNotificationSwitch(SwitchEntity, RestoreEntity):
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         last_state = await self.async_get_last_state()
-        if last_state is not None:
+        # Existing integrations without options may restore their last UI state.
+        # Once a switch is toggled, the option becomes the persistent source of
+        # truth. It must take precedence over stale RestoreEntity history.
+        if last_state is not None and CONF_ENABLE_NOTIFICATIONS not in self.config_entry.options:
             self._is_on = last_state.state == "on"
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_NOTIFICATION_TOGGLE, self._apply_config_state)
+        )
         entry_data = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
         if isinstance(entry_data, dict):
             entry_data[CONF_ENABLE_NOTIFICATIONS] = self._is_on
@@ -80,7 +88,20 @@ class ZaloBotNotificationSwitch(SwitchEntity, RestoreEntity):
         entry_data = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
         if isinstance(entry_data, dict):
             entry_data[CONF_ENABLE_NOTIFICATIONS] = enabled
+        # Persist without reloading the integration (the listener filters this
+        # lightweight option). Automation and options UI now agree on the value.
+        if self.config_entry.options.get(CONF_ENABLE_NOTIFICATIONS) != enabled:
+            self.hass.config_entries.async_update_entry(
+                self.config_entry,
+                options={**self.config_entry.options, CONF_ENABLE_NOTIFICATIONS: enabled},
+            )
         self.async_write_ha_state()
+
+    def _apply_config_state(self, enabled: bool) -> None:
+        """Apply a change made in the integration options UI."""
+        if self._is_on != enabled:
+            self._is_on = enabled
+            self.async_write_ha_state()
 
 
 class ZaloBotMarkdownSwitch(SwitchEntity, RestoreEntity):

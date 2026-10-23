@@ -11,7 +11,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import EVENT_HOMEASSISTANT_STARTED, HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
@@ -44,13 +44,23 @@ async def async_setup_entry(
         ]
     )
 
-    # Do not make Home Assistant startup wait for Zalo Server/network I/O.
-    # The config-entry-owned task is cancelled automatically on unload.
-    entry.async_create_background_task(
-        hass,
-        coordinator.async_refresh(),
-        "Zalo Bot initial connectivity refresh",
-    )
+    # Start the first Zalo request only AFTER Home Assistant is running.
+    # This avoids contending with HA's startup network and disk operations.
+    @callback
+    def start_initial_refresh(_event=None) -> None:
+        coordinator.update_interval = SCAN_INTERVAL
+        entry.async_create_background_task(
+            hass,
+            coordinator.async_refresh(),
+            "Zalo Bot initial connectivity refresh",
+        )
+
+    if hass.is_running:
+        start_initial_refresh()
+    else:
+        entry.async_on_unload(
+            hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, start_initial_refresh)
+        )
 
 
 class ZaloLoginCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -63,7 +73,7 @@ class ZaloLoginCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             hass,
             _LOGGER,
             name="Zalo Login",
-            update_interval=SCAN_INTERVAL,
+            update_interval=None,  # Enable polling only after HA_STARTED.
             always_update=False,
         )
         self.zalo_server = zalo_server
@@ -115,8 +125,8 @@ class ZaloLoginCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Refresh server reachability and logged-in Zalo account summary."""
         self.server_reachable = await self._async_server_health()
         if not self.server_reachable:
-            self._log_connectivity()
             self.login_success = False
+            self._log_connectivity()
             return {"logged_in": False, "total": 0, "accounts": []}
 
         if not self.login_success and not await self._async_login():
