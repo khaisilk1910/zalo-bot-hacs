@@ -42,7 +42,7 @@
         "data_description": {
           "zalo_server": "Full URL including http/https and a custom port when needed.",
           "username": "Zalo Server administrator username.",
-          "password": "Zalo Server administrator password.",
+          "password": "Leave blank to keep the existing password. Enter a new password only to change it.",
           "enable_notifications": "Show persistent notifications for service results."
         }
       }
@@ -1922,6 +1922,34 @@
           "name": "URL",
           "description": "HTTP or HTTPS URL for Zalo scanURL."
         }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "login_status": {
+        "name": "Zalo account login"
+      },
+      "server_status": {
+        "name": "Server connectivity"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Result notifications"
+      },
+      "markdown": {
+        "name": "Markdown formatting"
+      }
+    },
+    "select": {
+      "markdown_color": {
+        "name": "Markdown color"
+      }
+    },
+    "button": {
+      "login_qr": {
+        "name": "Request login QR"
       }
     }
   }

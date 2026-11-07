@@ -3,6 +3,7 @@ import logging
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN
 from . import get_device_info
@@ -21,7 +22,9 @@ async def async_setup_entry(
 class ZaloBotLoginQRButton(ButtonEntity):
     """Button để lấy mã QR đăng nhập Zalo."""
     _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.CONFIG
     _attr_name = "Login QR"
+    _attr_translation_key = "login_qr"
     _attr_icon = "mdi:qrcode"
     _attr_unique_id = "login_qr_button"
     _attr_device_info = get_device_info()

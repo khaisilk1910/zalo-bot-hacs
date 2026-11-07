@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import ast
+import logging
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import threading
@@ -25,6 +27,10 @@ def load_transport():
         'requests': requests, 'threading': threading, 'time': time, 'urlsplit': urlsplit,
         'normalize_zalo_json_payload': lambda value: value,
         'HTTPAdapter': requests.adapters.HTTPAdapter,
+        'uuid': uuid, 'logging': logging,
+        'log_event': lambda *args, **kwargs: None,
+        'safe_text': lambda value: str(value),
+        'payload_summary': lambda data: {},
     }
     exec(compile(ast.Module(body=selected, type_ignores=[]), str(INIT), 'exec'), namespace)
     return namespace['TimeoutSession'], namespace['target_path_is_text_send']
@@ -36,6 +42,7 @@ class Response:
         self.body = body
         self.text = text
         self.reason = 'failure'
+        self.headers = {}
         self.closed = False
 
     def json(self):

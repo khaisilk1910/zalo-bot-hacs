@@ -3,6 +3,7 @@ import logging
 from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from .const import CONF_MARKDOWN_COLOR, DEFAULT_MARKDOWN_COLOR, DOMAIN
@@ -25,7 +26,9 @@ class ZaloBotMarkdownColorSelect(SelectEntity, RestoreEntity):
     """Select entity for the default color applied to Markdown bold ranges."""
 
     _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.CONFIG
     _attr_name = "Markdown Color"
+    _attr_translation_key = "markdown_color"
     _attr_icon = "mdi:palette"
     _attr_options = COLOR_OPTIONS
 

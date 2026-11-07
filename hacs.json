@@ -1,7 +1,8 @@
 {
   "name": "Zalo Bot",
   "country": "VN",
-  "homeassistant": "2024.4.1",
+  "homeassistant": "2026.11.0",
   "zip_release": true,
-  "filename": "zalo_bot.zip"
+  "filename": "zalo_bot.zip",
+  "hide_default_branch": true
 }

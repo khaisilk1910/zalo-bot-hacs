@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import logging
 
+from .diagnostics import safe_text
+
 _LOGGER = logging.getLogger(__name__)
 
 session = None
@@ -21,7 +23,7 @@ async def async_get_login_qr(hass, call, zalo_login):
         url = f"{zalo_server}/zalo-login"
         resp = await hass.async_add_executor_job(session.post, url)
         if resp.status_code >= 400:
-            return {"error": f"Zalo Server trả HTTP {resp.status_code}: {resp.text[:300]}"}
+            return {"error": f"Zalo Server trả HTTP {resp.status_code} khi lấy mã QR"}
         try:
             data = resp.json()
         except ValueError:
@@ -44,5 +46,5 @@ async def async_get_login_qr(hass, call, zalo_login):
         _LOGGER.debug("Đã lấy mã QR đăng nhập Zalo thành công")
         return {"success": True, "message": "Đã tạo mã QR đăng nhập"}
     except Exception as err:
-        _LOGGER.error("Lỗi khi lấy mã QR: %s", err, exc_info=True)
+        _LOGGER.error("Lỗi khi lấy mã QR (%s): %s", type(err).__name__, safe_text(err))
         return {"error": str(err)}

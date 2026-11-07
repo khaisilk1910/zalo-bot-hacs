@@ -42,7 +42,7 @@
         "data_description": {
           "zalo_server": "URL đầy đủ gồm http/https và port nếu cần.",
           "username": "Tài khoản quản trị Zalo Server.",
-          "password": "Mật khẩu quản trị Zalo Server.",
+          "password": "Để trống để giữ mật khẩu hiện tại; nhập mật khẩu mới nếu muốn thay đổi.",
           "enable_notifications": "Hiển thị persistent notification cho kết quả service."
         }
       }
@@ -1922,6 +1922,34 @@
           "name": "URL",
           "description": "Đường dẫn HTTP hoặc HTTPS để Zalo kiểm tra."
         }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "login_status": {
+        "name": "Tài khoản Zalo đã đăng nhập"
+      },
+      "server_status": {
+        "name": "Kết nối máy chủ"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Thông báo kết quả"
+      },
+      "markdown": {
+        "name": "Định dạng Markdown"
+      }
+    },
+    "select": {
+      "markdown_color": {
+        "name": "Màu Markdown"
+      }
+    },
+    "button": {
+      "login_qr": {
+        "name": "Lấy mã QR đăng nhập"
       }
     }
   }

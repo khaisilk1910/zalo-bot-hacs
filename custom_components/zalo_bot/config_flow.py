@@ -128,7 +128,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ): str,
                     vol.Required(
                         vol.Secret(CONF_PASSWORD),
-                        default=defaults.get(CONF_PASSWORD, "admin"),
+                        default=defaults.get(CONF_PASSWORD, ""),
                     ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
                     vol.Optional(
                         CONF_ENABLE_NOTIFICATIONS,
@@ -162,7 +162,10 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 
         if user_input is not None:
             username = user_input[CONF_USERNAME]
-            password = user_input[CONF_PASSWORD]
+            # Never prefill an existing password in an editable form. Leaving
+            # it blank means retain the current credential (including a value
+            # previously saved through this options flow).
+            password = user_input.get(CONF_PASSWORD) or current.get(CONF_PASSWORD, "")
 
             try:
                 server = _normalize_server_url(user_input[CONF_ZALO_SERVER])
@@ -178,6 +181,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             else:
                 data = dict(user_input)
                 data[CONF_ZALO_SERVER] = server
+                data[CONF_PASSWORD] = password
                 return self.async_create_entry(title="", data=data)
 
         values = user_input or current
@@ -193,10 +197,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                         CONF_USERNAME,
                         default=values.get(CONF_USERNAME, "admin"),
                     ): str,
-                    vol.Required(
-                        vol.Secret(CONF_PASSWORD),
-                        default=values.get(CONF_PASSWORD, "admin"),
-                    ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                    vol.Optional(vol.Secret(CONF_PASSWORD)): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    ),
                     vol.Optional(
                         CONF_ENABLE_NOTIFICATIONS,
                         default=values.get(

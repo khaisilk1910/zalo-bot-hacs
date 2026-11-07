@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.11.7.1
+
+- Hỗ trợ Home Assistant 2026.11 / Marketplace: categories, metadata HACS zip_release, DeviceInfo dataclass, lifecycle trả None.
+- Trì hoãn poll tới sau startup, phân biệt server offline với API account unavailable, xác thực lại khi HTTP 401 và kiểm tra response shape.
+- Thêm Download diagnostics (ẩn credentials, ID và payload riêng tư); cải thiện logging an toàn trên tất cả feature modules.
+- Thêm tên action trong services.yaml, entity translations và strings.json, không đưa mật khẩu cũ vào Options form.
+- Thêm CI HACS/hassfest, kiểm tra hồi quy và bỏ workflow tự force-move release tag.
+
+
 ## 2026.10.09.2
 
 - Audit tương thích HA 2026.10 và `zca-js 2.2.0`, ghép đôi Zalo Server 1.2.6.

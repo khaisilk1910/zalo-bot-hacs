@@ -83,9 +83,9 @@ def serve_files_temporarily(file_paths: list[str], duration: int = 60) -> list[s
                 with open(file_path, "rb") as file_handle:
                     shutil.copyfileobj(file_handle, self.wfile, length=64 * 1024)
             except (BrokenPipeError, ConnectionResetError):
-                _LOGGER.debug("Client disconnected while downloading %s", file_path)
+                _LOGGER.debug("Client disconnected while downloading a Zalo attachment")
             except OSError as err:
-                _LOGGER.warning("Không thể phục vụ file %s: %s", file_path, err)
+                _LOGGER.warning("Không thể phục vụ file Zalo tạm: %s", type(err).__name__)
 
         def do_HEAD(self):  # noqa: N802
             file_path = mapping.get(self.path)
@@ -140,7 +140,7 @@ def serve_file_temporarily(file_path: str, duration: int = 60) -> str | None:
 def get_video_duration_ms(video_path: str) -> int:
     """Return video duration in milliseconds using ffprobe, with a safe fallback."""
     if not os.path.isfile(video_path):
-        _LOGGER.warning("Video file not found: %s", video_path)
+        _LOGGER.warning("Zalo video source file not found")
         return 10000
 
     try:
@@ -160,12 +160,12 @@ def get_video_duration_ms(video_path: str) -> int:
             check=False,
         )
         if result.returncode != 0:
-            _LOGGER.warning("ffprobe failed for %s: %s", video_path, result.stderr)
+            _LOGGER.warning("Zalo ffprobe failed (returncode=%s)", result.returncode)
             return 10000
         duration_seconds = float(json.loads(result.stdout)["format"]["duration"])
         return max(int(duration_seconds * 1000), 1000)
     except (OSError, ValueError, KeyError, json.JSONDecodeError, subprocess.SubprocessError) as err:
-        _LOGGER.warning("ffprobe error for %s: %s", video_path, err)
+        _LOGGER.warning("Zalo ffprobe error: %s", type(err).__name__)
         return 10000
 
 

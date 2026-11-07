@@ -1,8 +1,10 @@
 # Zalo Bot for Home Assistant
 
+> Hướng dẫn nâng cấp Home Assistant 2026.11 / Marketplace: [UPGRADE-2026-11.md](UPGRADE-2026-11.md).
+
 Custom integration cho Home Assistant kết nối tới **Zalo Bot Server** để gửi/nhận thao tác Zalo trong automation, script và Developer Tools.
 
-> Phiên bản tài liệu này dành cho **Zalo Bot HACS v2026.8.18.3** và được rà soát trực tiếp với **Zalo Bot Server v1.2.1** (`zca-js` 2.1.2).
+> Bản tích hợp **2026.11.7.1** dành cho Home Assistant **2026.11+** và Marketplace (HACS tích hợp vào Core). Giao thức action Zalo yêu cầu phiên bản Zalo Bot Server tương thích với API tương ứng; các thông tin máy chủ cũ trong phần lịch sử bên dưới chỉ có giá trị tham khảo.
 
 ## Tính năng
 
@@ -14,18 +16,18 @@ Custom integration cho Home Assistant kết nối tới **Zalo Bot Server** đ�
 - Button lấy QR đăng nhập Zalo.
 - Switch bật/tắt notification và Markdown.
 - Select màu mặc định cho chữ đậm Markdown; màu inline trong nội dung có độ ưu tiên cao hơn.
-- 97 action cho message, media, account, friend, group, webhook, proxy, reminder, poll, quick message và conversation settings.
+- 107 action cho message, media, account, friend, group, webhook, proxy, reminder, poll, quick message và conversation settings.
 - Hỗ trợ file/ảnh local của Home Assistant và URL từ xa.
 - Gửi nhiều ảnh giữ đúng thứ tự, URL riêng và không ghi đè ảnh trùng tên.
 - Hỗ trợ rich text cho `send_message`: Markdown cũ + màu, kích thước, list và indent; offset/length được tính theo UTF-16 để không lệch format khi có emoji.
-- Hỗ trợ TTL **theo từng tin nhắn** từ `1h` đến `24h`, cùng `1d`, `7d`, `14d` và `off`; Auto Delete của cả cuộc trò chuyện vẫn là action riêng.
+- Hỗ trợ TTL **theo từng tin nhắn** `off`, `1m`–`59m`, `1h` (tối đa 1 giờ); Auto Delete cả cuộc trò chuyện là action riêng.
 - Hỗ trợ lấy lời mời kết bạn đã nhận và lịch sử nhóm từ cache bền vững của Zalo Server.
 - Action lỗi sẽ báo `HomeAssistantError` đúng nghĩa để automation nhận biết thao tác thất bại.
 
 ## Yêu cầu
 
-- Home Assistant **2024.3.0** trở lên; code đã được rà soát với các thay đổi developer được công bố cho Home Assistant Core 2026.8.
-- HACS nếu muốn cài/cập nhật integration thuận tiện.
+- Home Assistant **2026.11.0** trở lên (Marketplace tích hợp sẵn).
+- Không cần cài HACS riêng trên Home Assistant 2026.11+.
 - Khuyến nghị dùng **Zalo Bot Server v1.2.1** đi kèm bản này (`zca-js` 2.1.2), vì bản server này tách đúng per-message TTL khỏi Auto Delete và bảo vệ Zalo ID lớn.
 - Username/password quản trị của Zalo Server.
 
@@ -39,14 +41,14 @@ Bản `2026.8.18.1` đồng bộ payload/action với server reviewed, gồm cá
 
 Bản `2026.8.18.3` bổ sung bảo vệ Zalo ID lớn ở service schema và trước khi JSON hóa request, hỗ trợ cú pháp template-safe `zalo:<id>`, đồng thời tách `ttl` của action gửi tin thành TTL của **chính tin nhắn**. Server v1.2.1 cũng trả webhook message thêm `_threadRef` và `_threadType` để automation Home Assistant có thể giữ ID ở dạng text từ đầu đến cuối.
 
-## Cài đặt qua HACS
+## Cài đặt qua Marketplace (Home Assistant 2026.11+)
 
 ### 1. Thêm Custom Repository
 
 Trong Home Assistant:
 
-1. Mở **HACS**.
-2. Chọn menu **⋮ → Custom repositories**.
+1. Mở **Settings → Marketplace**.
+2. Kết nối GitHub nếu hệ thống yêu cầu, sau đó chọn **Custom repositories** trong menu Marketplace.
 3. Repository:
 
 ```text
@@ -55,8 +57,19 @@ https://github.com/khaisilk1910/zalo-bot-hacs
 
 4. Type: **Integration**.
 5. Chọn **Add**.
-6. Mở **Zalo Bot** trong HACS và chọn **Download**.
+6. Mở **Zalo Bot** trong Marketplace và chọn **Download**.
 7. Restart Home Assistant.
+
+**Lưu ý:** Marketplace chỉ tự động tải và cập nhật bản phát hành khi repository GitHub có `hacs.json`, GitHub Release kèm asset `zalo_bot.zip`, và `manifest.json` hợp lệ. Chỉ chép source ZIP của repository vào Marketplace không tương đương với xuất bản GitHub Release.
+
+### Trạng thái, logging và chẩn đoán
+
+- Cảm biến **Server connectivity** và **Zalo account login** bắt đầu chưa có dữ liệu, chỉ polling sau khi Home Assistant chạy xong.
+- Khi `/api/accounts` lỗi, cảm biến đăng nhập chuyển `unavailable` thay vì báo tài khoản đã đăng xuất; `error_code` và `last_check` giúp tìm nguyên nhân.
+- Thuộc tính `accounts` hiển thị mã băm tài khoản (tối đa 20) chứ không đưa raw API response/token vào recorder. Dùng action `zalo_bot.get_logged_accounts` nếu cần payload tài khoản đầy đủ.
+- Mở **Settings → Devices & services → Zalo Bot → Download diagnostics** để xuất bản chẩn đoán đã loại bỏ mật khẩu, token, tên tài khoản và Zalo ID.
+- Để tăng logging: cấu hình `logger:` trong YAML với `logs: {custom_components.zalo_bot: debug}` và khởi động lại HA. Log gửi hành động chỉ gồm metadata/hash và mã HTTP, không gồm nội dung message.
+- Chỉnh cấu hình tại **Settings → Devices & services → Zalo Bot → Configure**. Trong Options, để trống password để giữ password hiện tại.
 
 ### 2. Thêm integration
 
@@ -690,15 +703,15 @@ Chỉ nên publish release sau khi các workflow validation đều thành công.
 
 ## Phát hành bản cập nhật qua HACS
 
-Repository dùng GitHub Release asset `zalo_bot.zip`. HACS sẽ giải nén asset này trực tiếp vào `/config/custom_components/zalo_bot`, vì vậy `manifest.json` và `__init__.py` nằm ngay ở root của ZIP phát hành.
+Repository dùng GitHub Release asset `zalo_bot.zip`. Marketplace/HACS giải nén asset này trực tiếp vào `/config/custom_components/zalo_bot`, vì vậy `manifest.json` và `__init__.py` nằm ngay ở root của ZIP phát hành.
 
 ### Cách khuyến nghị: chạy workflow thủ công
 
-Vào **GitHub → Actions → Build and Publish HACS Release → Run workflow**, nhập version không có chữ `v`, ví dụ `2026.08.19.0900`. Workflow sẽ tự cập nhật `manifest.json`, commit lên `main`, tạo tag `v2026.08.19.0900`, kiểm tra cấu trúc/compile, tạo `zalo_bot.zip` và tạo GitHub Release.
+Tạo và push tag trước, ví dụ `v2026.11.7.1`, rồi để workflow **Build and publish HACS release** chạy. Hoặc sử dụng **Run workflow** và nhập **tag đã tồn tại** (kèm tiền tố `v`). Workflow stamp version vào bản build của `manifest.json` và `const.py`, chạy unit tests, tạo asset `zalo_bot.zip`, xuất bản Release và cố gắng đồng bộ phiên bản vào nhánh mặc định. Workflow **không tự tạo tag** và **không force-push tag**.
 
 ### Nếu tự tạo tag bằng Git
 
-Trước khi tạo tag, bắt buộc `custom_components/zalo_bot/manifest.json` đã có version trùng với tag (bỏ chữ `v`). Ví dụ tag `v2026.08.19.0900` phải đi cùng `"version": "2026.08.19.0900"`. Workflow sẽ dừng và không publish release nếu hai giá trị lệch nhau.
+Khuyến nghị commit phiên bản `manifest.json` và `INTEGRATION_VERSION` tương ứng trước khi tạo tag. Workflow sẽ tự stamp cả hai file **trong ZIP phát hành** theo version của tag, sau đó xác minh version của asset trùng tag trước khi publish.
 
 Không sửa hoặc force-move một tag sau khi Release đã được publish. Khi cần sửa, hãy tạo một version/tag mới.
 

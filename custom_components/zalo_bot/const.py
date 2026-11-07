@@ -7,6 +7,9 @@ from .helpers import normalize_message_ttl, normalize_zalo_id
 
 DOMAIN = "zalo_bot"
 
+# Synced with manifest version by the release workflow.
+INTEGRATION_VERSION = "2026.11.7.1"
+
 # Configuration constants
 CONF_ZALO_SERVER = "zalo_server"
 CONF_USERNAME = "username"

@@ -35,7 +35,7 @@ from . import (
     zca_v22_features,
 )
 
-from .diagnostics import log_event, payload_summary, safe_text
+from .diagnostics import fingerprint, log_event, payload_summary, safe_text
 from .helpers import normalize_zalo_json_payload
 
 from .const import (
@@ -159,6 +159,7 @@ from .const import (
     SERVICE_LOST_FOCUS_SCHEMA,
     SERVICE_REGISTER_CATALOG_SCHEMA,
     SERVICE_SCAN_URL_SCHEMA,
+    INTEGRATION_VERSION,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -474,7 +475,7 @@ def get_device_info() -> DeviceInfo:
         name="Zalo Bot",
         manufacturer="Smarthome Black",
         model="Zalo Bot",
-        sw_version="2026.10.23.1200",
+        sw_version=INTEGRATION_VERSION,
     )
 
 
@@ -588,7 +589,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Set up Zalo Bot from a config entry."""
     hass.data.setdefault(DOMAIN, {})
     config = {**entry.data, **entry.options}
@@ -629,21 +630,23 @@ async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
     zca_v22_features.set_globals(session, zalo_server)
 
     log_event(logging.INFO, 'integration.setup', entry_id_hash=hashlib.sha256(entry.entry_id.encode()).hexdigest()[:12],
-              server_host=urlsplit(zalo_server).hostname, network_wait=False)
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+              server_host_hash=fingerprint(urlsplit(zalo_server).hostname), network_wait=False)
+    try:
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    except Exception:
+        # Do not keep stale module-level clients if HA rejects a platform.
+        # Setup performs no network calls; closing the unused session is cheap.
+        _reset_clients(hass)
+        hass.data[DOMAIN].pop(entry.entry_id, None)
+        log_event(logging.ERROR, 'integration.platform_setup_failed')
+        raise
 
     device_registry = dr.async_get(hass)
     device_info = get_device_info()
-    device_registry.async_get_or_create(
+    device_registry.async_get_or_create_from_info(
         config_entry_id=entry.entry_id,
-        identifiers=device_info["identifiers"],
-        manufacturer=device_info["manufacturer"],
-        name=device_info["name"],
-        model=device_info["model"],
-        sw_version=device_info["sw_version"],
+        device_info=device_info,
     )
-
-    return True
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -661,30 +664,42 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(entry.entry_id)
 
 
-async def async_unload_entry(hass: HomeAssistant, entry) -> bool:
-    """Unload a config entry without removing globally registered services."""
+def _reset_clients(hass: HomeAssistant) -> None:
+    """Remove stale global references after unload or failed setup."""
+    global session, zalo_server, _admin_user, _admin_pass, WWW_DIR, PUBLIC_DIR
+    chat_features.set_globals(None, None)
+    group_features.set_globals(None, None)
+    user_features.set_globals(hass, None, None)
+    account_features.set_globals(hass, None, None)
+    misc_features.set_globals(None, None)
+    sticker_features.set_globals(None, None)
+    reminder_features.set_globals(None, None)
+    quickmsg_features.set_globals(None, None)
+    login_qr_service.set_globals(None, None)
+    zca_v22_features.set_globals(None, None)
+    file_handling.PUBLIC_DIR = None
+    session = None
+    zalo_server = None
+    _admin_user = None
+    _admin_pass = None
+    WWW_DIR = None
+    PUBLIC_DIR = None
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Unload platforms and release the HTTP session outside the event loop."""
     log_event(logging.INFO, 'integration.unload_start')
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unload_ok:
-        hass.data[DOMAIN].pop(entry.entry_id, None)
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        log_event(logging.ERROR, 'integration.unload_failed')
+        raise ConfigEntryError('Không thể dỡ các nền tảng Zalo Bot')
 
-        global session, zalo_server, _admin_user, _admin_pass
-        if session is not None:
-            await hass.async_add_executor_job(session.close)
-        chat_features.set_globals(None, None)
-        group_features.set_globals(None, None)
-        user_features.set_globals(hass, None, None)
-        account_features.set_globals(hass, None, None)
-        misc_features.set_globals(None, None)
-        sticker_features.set_globals(None, None)
-        reminder_features.set_globals(None, None)
-        quickmsg_features.set_globals(None, None)
-        login_qr_service.set_globals(None, None)
-        zca_v22_features.set_globals(None, None)
-        session = None
-        zalo_server = None
-        _admin_user = None
-        _admin_pass = None
+    hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
+    coordinators = hass.data.get(DOMAIN, {}).get('_coordinators')
+    if isinstance(coordinators, dict):
+        coordinators.pop(entry.entry_id, None)
 
-    log_event(logging.INFO, 'integration.unload_complete', success=unload_ok)
-    return unload_ok
+    old_session = session
+    _reset_clients(hass)
+    if old_session is not None:
+        await hass.async_add_executor_job(old_session.close)
+    log_event(logging.INFO, 'integration.unload_complete', success=True)

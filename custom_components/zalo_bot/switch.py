@@ -6,6 +6,7 @@ import logging
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -47,7 +48,9 @@ class ZaloBotNotificationSwitch(SwitchEntity, RestoreEntity):
     """
 
     _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.CONFIG
     _attr_name = "Thông báo"
+    _attr_translation_key = "notifications"
     _attr_icon = "mdi:bell"
 
     def __init__(self, hass: HomeAssistant, config_entry: ConfigEntry) -> None:
@@ -108,7 +111,9 @@ class ZaloBotMarkdownSwitch(SwitchEntity, RestoreEntity):
     """Enable/disable Markdown-to-Zalo formatting."""
 
     _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.CONFIG
     _attr_name = "Markdown"
+    _attr_translation_key = "markdown"
     _attr_icon = "mdi:language-markdown"
 
     def __init__(self, hass: HomeAssistant, config_entry: ConfigEntry) -> None:

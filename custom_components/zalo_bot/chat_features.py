@@ -6,6 +6,8 @@ from .file_handling import serve_file_temporarily, serve_files_temporarily, copy
 from .notification import show_result_notification
 from .helpers import normalize_thread_type
 from .text_formatting import markdown_to_zalo_styles
+from urllib.parse import urlsplit
+from .diagnostics import payload_summary, fingerprint, safe_text
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -95,9 +97,9 @@ async def async_send_message_service(hass, call, zalo_login):
             payload["ttl"] = call.data["ttl"]
         _LOGGER.debug("[send_message] PAYLOAD message keys: %s", list(msg_obj.keys()))
         _LOGGER.debug("[send_message] PAYLOAD threadId=%s type=%s accountSelection=%s",
-                     payload["threadId"], payload["type"], payload["accountSelection"])
+                     fingerprint(payload["threadId"]), payload["type"], fingerprint(payload["accountSelection"]))
         _LOGGER.debug("POST %s/api/sendMessageByAccount (thread=%s, length=%d)",
-                      zalo_server, payload["threadId"], len(parsed["msg"]))
+                      urlsplit(zalo_server).hostname if zalo_server else None, fingerprint(payload["threadId"]), len(parsed["msg"]))
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendMessageByAccount", json=payload)
         )
@@ -126,25 +128,25 @@ async def async_send_message_service(hass, call, zalo_login):
             status == 500 and "không thể nhận tin nhắn từ bạn" in str(err).lower()
         ):
             _LOGGER.warning("Zalo recipient rejected message (thread=%s): %s",
-                            call.data.get("thread_id"), err)
+                            fingerprint(call.data.get("thread_id")), safe_text(err))
             return {"error": str(err), "status": 422, "retryable": False,
                     "code": "ZALO_RECIPIENT_REJECTED", "deliveryStatus": "rejected"}
         # A POST timeout or HTTP 502/503 has an *unknown* send outcome;
         # callers must not automatically resend and duplicate the message.
         if status is not None:
             _LOGGER.warning("Zalo send failed (thread=%s, HTTP %s, code=%s): %s",
-                            call.data.get("thread_id"), status, code, err)
+                            fingerprint(call.data.get("thread_id")), status, code, safe_text(err))
             return {"error": str(err), "status": status,
                     "retryable": body.get("retryable", False),
                     "code": code, "deliveryStatus": body.get("deliveryStatus", "unknown")}
         _LOGGER.warning("Zalo send outcome unknown (thread=%s): %s",
-                        call.data.get("thread_id"), err)
+                        fingerprint(call.data.get("thread_id")), safe_text(err))
         return {"error": str(err), "retryable": False,
                 "code": "ZALO_SEND_OUTCOME_UNKNOWN", "deliveryStatus": "unknown"}
 
 async def async_send_file_service(hass, call, zalo_login):
     """Dịch vụ gửi file."""
-    _LOGGER.debug("Dịch vụ async_send_file_service được gọi với dữ liệu: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_file_service được gọi với dữ liệu: %s", payload_summary(call.data))
     try:
         msg_type = call.data.get("type", "0")
         file_path = call.data["file_path_or_url"]
@@ -168,13 +170,13 @@ async def async_send_file_service(hass, call, zalo_login):
                         filename = os.path.basename(file_path)
                         public_url = f"{zalo_server}/{filename}"
                 else:
-                    _LOGGER.debug(f"Sử dụng máy chủ HTTP tạm thời để phục vụ tệp: {file_path}")
+                    _LOGGER.debug("Serving local media over a temporary HTTP endpoint")
                     public_url = await hass.async_add_executor_job(
                         serve_file_temporarily, file_path, 90
                     )
             except Exception as e:
                 error_msg = f"Lỗi khi xử lý tệp: {str(e)}"
-                _LOGGER.error(error_msg)
+                _LOGGER.error("Không thể xử lý file media: %s", safe_text(error_msg))
                 await show_result_notification(hass, "gửi file", None, error=error_msg)
                 return {"error": error_msg}
         if not public_url:
@@ -191,24 +193,24 @@ async def async_send_file_service(hass, call, zalo_login):
         if "ttl" in call.data:
             payload["ttl"] = call.data["ttl"]
         _LOGGER.debug("Gửi POST đến %s/api/sendFileByAccount với payload: %s",
-                    zalo_server, payload)
+                    urlsplit(zalo_server).hostname if zalo_server else None, payload_summary(payload))
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendFileByAccount", json=payload)
         )
-        _LOGGER.debug("Phản hồi gửi file: %s", resp.text)
+        _LOGGER.debug("Phản hồi gửi file: %s", resp.status_code)
         await show_result_notification(hass, "gửi file", resp)
         try:
             return resp.json()
         except ValueError:
             return {"text": resp.text}
     except Exception as e:
-        _LOGGER.error("Exception trong async_send_file_service: %s", e, exc_info=True)
+        _LOGGER.error("Exception trong async_send_file_service: %s", safe_text(e), exc_info=False)
         await show_result_notification(hass, "gửi file", None, error=e)
         return {"error": str(e)}
 
 async def async_send_image_service(hass, call, zalo_login):
     """Dịch vụ gửi hình ảnh."""
-    _LOGGER.debug("Dịch vụ async_send_image_service được gọi với dữ liệu: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_image_service được gọi với dữ liệu: %s", payload_summary(call.data))
     try:
         msg_type = call.data.get("type", "0")
         image_path = call.data["image_path"]
@@ -232,13 +234,13 @@ async def async_send_image_service(hass, call, zalo_login):
                         filename = os.path.basename(image_path)
                         public_url = f"{zalo_server}/{filename}"
                 else:
-                    _LOGGER.debug(f"Sử dụng máy chủ HTTP tạm thời để phục vụ ảnh: {image_path}")
+                    _LOGGER.debug("Serving local media over a temporary HTTP endpoint")
                     public_url = await hass.async_add_executor_job(
                         serve_file_temporarily, image_path, 90
                     )
             except Exception as e:
                 error_msg = f"Lỗi khi xử lý ảnh: {str(e)}"
-                _LOGGER.error(error_msg)
+                _LOGGER.error("Không thể xử lý file media: %s", safe_text(error_msg))
                 await show_result_notification(hass, "gửi ảnh", None, error=error_msg)
                 return {"error": error_msg}
         payload = {
@@ -251,24 +253,24 @@ async def async_send_image_service(hass, call, zalo_login):
         if "ttl" in call.data:
             payload["ttl"] = call.data["ttl"]
         _LOGGER.debug("Gửi POST đến %s/api/sendImageByAccount với payload: %s",
-                    zalo_server, payload)
+                    urlsplit(zalo_server).hostname if zalo_server else None, payload_summary(payload))
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendImageByAccount", json=payload)
         )
-        _LOGGER.debug("Phản hồi gửi ảnh: %s", resp.text)
+        _LOGGER.debug("Phản hồi gửi ảnh: %s", resp.status_code)
         await show_result_notification(hass, "gửi ảnh", resp)
         try:
             return resp.json()
         except ValueError:
             return {"text": resp.text}
     except Exception as e:
-        _LOGGER.error("Exception trong async_send_image_service: %s", e, exc_info=True)
+        _LOGGER.error("Exception trong async_send_image_service: %s", safe_text(e), exc_info=False)
         await show_result_notification(hass, "gửi ảnh", None, error=e)
         return {"error": str(e)}
 
 async def async_send_video_service(hass, call, zalo_login):
     """Dịch vụ gửi video."""
-    _LOGGER.debug("Dịch vụ async_send_video được gọi với: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_video được gọi với: %s", payload_summary(call.data))
     try:
         msg_type = call.data.get("type", "0")
         video_path = call.data["video_path_or_url"]
@@ -281,13 +283,13 @@ async def async_send_video_service(hass, call, zalo_login):
                 await show_result_notification(hass, "gửi video", None, error=error_msg)
                 return {"error": error_msg}
             try:
-                _LOGGER.debug(f"Sử dụng máy chủ HTTP tạm thời để phục vụ tệp video: {video_path}")
+                _LOGGER.debug("Serving local media over a temporary HTTP endpoint")
                 public_url = await hass.async_add_executor_job(
                     serve_file_temporarily, video_path, 300
                 )
             except Exception as e:
                 error_msg = f"Lỗi khi xử lý tệp video: {str(e)}"
-                _LOGGER.error(error_msg)
+                _LOGGER.error("Không thể xử lý file media: %s", safe_text(error_msg))
                 await show_result_notification(hass, "gửi video", None, error=error_msg)
                 return {"error": error_msg}
         if not public_url:
@@ -305,10 +307,10 @@ async def async_send_video_service(hass, call, zalo_login):
                         serve_file_temporarily, thumbnail_url, 300
                     )
                 except Exception as e:
-                    _LOGGER.warning("Không thể xử lý thumbnail file local %s: %s. Server sẽ tự lấy frame từ video.", thumbnail_url, e)
+                    _LOGGER.warning("Không thể xử lý thumbnail file local %s: %s. Server sẽ tự lấy frame từ video.", '[redacted-path]', safe_text(e))
                     thumbnail_url = ""
             else:
-                _LOGGER.warning("Không tìm thấy thumbnail file %s. Server sẽ tự lấy frame từ video.", thumbnail_url)
+                _LOGGER.warning("Không tìm thấy thumbnail file %s. Server sẽ tự lấy frame từ video.", '[redacted-path]')
                 thumbnail_url = ""
 
         if video_path.startswith("http://") or video_path.startswith("https://"):
@@ -316,9 +318,9 @@ async def async_send_video_service(hass, call, zalo_login):
         else:
             try:
                 duration = await hass.async_add_executor_job(get_video_duration_ms, video_path)
-                _LOGGER.debug(f"Auto-detect video duration: {duration}ms từ file {video_path}")
+                _LOGGER.debug(f"Auto-detect video duration: {duration}ms")
             except Exception as e:
-                _LOGGER.warning(f"Không thể auto-detect duration từ {video_path}: {e}, dùng 10000ms")
+                _LOGGER.warning("Không thể auto-detect duration video, dùng 10000ms")
                 duration = 10000
         options = {
             "videoUrl": public_url,
@@ -338,12 +340,12 @@ async def async_send_video_service(hass, call, zalo_login):
             "options": options,
             "type": thread_type_num 
         }
-        _LOGGER.debug("Video URL để gửi: %s", public_url)
-        _LOGGER.debug("Thumbnail URL để gửi: %s", thumbnail_url)
-        _LOGGER.debug("Options đầy đủ: %s", options)
-        _LOGGER.debug("Gửi payload đến sendVideoByAccount: %s", payload)
+        _LOGGER.debug("Video URL để gửi: %s", '[redacted-path]')
+        _LOGGER.debug("Thumbnail URL để gửi: %s", '[redacted-path]')
+        _LOGGER.debug("Video options metadata: %s", payload_summary(options))
+        _LOGGER.debug("Gửi payload đến sendVideoByAccount: %s", payload_summary(payload))
         url = f"{zalo_server}/api/sendVideoByAccount"
-        _LOGGER.debug("URL đầy đủ: %s", url)
+        _LOGGER.debug("URL đầy đủ: %s", urlsplit(url).path)
         # Video now goes through download -> Zalo upload -> sendVideo on the backend.
         # Allow enough time for that durable upload while keeping the blocking
         # requests call off Home Assistant's event loop.
@@ -351,14 +353,14 @@ async def async_send_video_service(hass, call, zalo_login):
             lambda: session.post(url, json=payload, timeout=240)
         )
         _LOGGER.debug("Response status: %s", resp.status_code)
-        _LOGGER.debug("Response headers: %s", dict(resp.headers))
-        _LOGGER.debug("Response text: %s", resp.text)
+        _LOGGER.debug("Response request ID: %s", fingerprint(resp.headers.get("X-Request-ID")))
+        _LOGGER.debug("Response text: %s", resp.status_code)
         try:
             response_json = resp.json()
-            _LOGGER.debug("Response JSON: %s", response_json)
+            _LOGGER.debug("Response JSON: %s", payload_summary(response_json))
             if not response_json.get('success', False):
                 error_detail = response_json.get('error', 'Unknown error')
-                _LOGGER.error("Backend trả về lỗi: %s", error_detail)
+                _LOGGER.error("Backend trả về lỗi: %s", safe_text(error_detail))
         except Exception as json_error:
             _LOGGER.error("Không thể parse JSON response: %s", json_error)
         await show_result_notification(hass, "gửi video", resp)
@@ -367,13 +369,13 @@ async def async_send_video_service(hass, call, zalo_login):
         except ValueError:
             return {"text": resp.text}
     except Exception as e:
-        _LOGGER.error("Lỗi trong async_send_video: %s", e)
+        _LOGGER.error("Lỗi trong async_send_video: %s", safe_text(e))
         await show_result_notification(hass, "gửi video", None, error=e)
         return {"error": str(e)}
 
 async def async_send_sticker_service(hass, call, zalo_login):
     """Dịch vụ gửi sticker."""
-    _LOGGER.debug("Dịch vụ async_send_sticker được gọi với: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_sticker được gọi với: %s", payload_summary(call.data))
     try:
         msg_type = call.data.get("type", "0")
         sticker_id = int(call.data["sticker_id"])
@@ -388,24 +390,24 @@ async def async_send_sticker_service(hass, call, zalo_login):
             "sticker": sticker,
             "type": normalize_thread_type(msg_type)
         }
-        _LOGGER.debug("Gửi payload đến sendStickerByAccount: %s", payload)
+        _LOGGER.debug("Gửi payload đến sendStickerByAccount: %s", payload_summary(payload))
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendStickerByAccount", json=payload)
         )
-        _LOGGER.debug("Phản hồi gửi sticker: %s", resp.text)
+        _LOGGER.debug("Phản hồi gửi sticker: %s", resp.status_code)
         await show_result_notification(hass, "gửi sticker", resp)
         try:
             return resp.json()
         except ValueError:
             return {"text": resp.text}
     except Exception as e:
-        _LOGGER.error("Lỗi trong async_send_sticker: %s", e)
+        _LOGGER.error("Lỗi trong async_send_sticker: %s", safe_text(e))
         await show_result_notification(hass, "gửi sticker", None, error=e)
         return {"error": str(e)}
 
 async def async_send_voice_service(hass, call, zalo_login):
     """Dịch vụ gửi tin nhắn thoại."""
-    _LOGGER.debug("Dịch vụ async_send_voice được gọi với: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_voice được gọi với: %s", payload_summary(call.data))
     try:
         voice_path = call.data["voice_path"]
         voice_url = voice_path
@@ -428,20 +430,20 @@ async def async_send_voice_service(hass, call, zalo_login):
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendVoiceByAccount", json=payload)
         )
-        _LOGGER.debug("Phản hồi gửi tin nhắn thoại: %s", resp.text)
+        _LOGGER.debug("Phản hồi gửi tin nhắn thoại: %s", resp.status_code)
         await show_result_notification(hass, "gửi tin nhắn thoại", resp)
         try:
             return resp.json()
         except ValueError:
             return {"text": resp.text}
     except Exception as e:
-        _LOGGER.error("Lỗi trong async_send_voice: %s", e)
+        _LOGGER.error("Lỗi trong async_send_voice: %s", safe_text(e))
         await show_result_notification(hass, "gửi tin nhắn thoại", None, error=e)
         return {"error": str(e)}
 
 async def async_send_typing_event_service(hass, call, zalo_login):
     """Dịch vụ gửi thông báo đang nhập tin nhắn."""
-    _LOGGER.debug("Dịch vụ async_send_typing_event được gọi với: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_typing_event được gọi với: %s", payload_summary(call.data))
     try:
         payload = {
             "threadId": str(call.data["thread_id"]),
@@ -453,20 +455,20 @@ async def async_send_typing_event_service(hass, call, zalo_login):
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendTypingEventByAccount", json=payload)
         )
-        _LOGGER.debug("Phản hồi gửi thông báo typing: %s", resp.text)
+        _LOGGER.debug("Phản hồi gửi thông báo typing: %s", resp.status_code)
         await show_result_notification(hass, "gửi thông báo typing", resp)
         try:
             return resp.json()
         except ValueError:
             return {"text": resp.text}
     except Exception as e:
-        _LOGGER.error("Lỗi trong async_send_typing_event: %s", e)
+        _LOGGER.error("Lỗi trong async_send_typing_event: %s", safe_text(e))
         await show_result_notification(hass, "gửi thông báo typing", None, error=e)
         return {"error": str(e)}
 
 async def async_send_image_to_user_service(hass, call, zalo_login):
     """Dịch vụ gửi ảnh cho người dùng."""
-    _LOGGER.debug("Dịch vụ async_send_image_to_user được gọi với: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_image_to_user được gọi với: %s", payload_summary(call.data))
     try:
         image_path = call.data["image_path"]
 
@@ -488,13 +490,13 @@ async def async_send_image_to_user_service(hass, call, zalo_login):
                     if public_url.startswith("/local/"):
                         public_url = f"{zalo_server}{public_url.replace('/local', '')}"
                 else:
-                    _LOGGER.debug(f"Sử dụng máy chủ HTTP tạm thời để phục vụ ảnh: {image_path}")
+                    _LOGGER.debug("Serving local media over a temporary HTTP endpoint")
                     public_url = await hass.async_add_executor_job(
                         serve_file_temporarily, image_path, 90  # 90 giây là đủ để gửi
                     )
             except Exception as e:
                 error_msg = f"Lỗi khi xử lý ảnh: {str(e)}"
-                _LOGGER.error(error_msg)
+                _LOGGER.error("Không thể xử lý file media: %s", safe_text(error_msg))
                 await show_result_notification(hass, "gửi ảnh cho người dùng", None, error=error_msg)
                 return {"error": error_msg}
         payload = {
@@ -507,7 +509,7 @@ async def async_send_image_to_user_service(hass, call, zalo_login):
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendImageToUserByAccount", json=payload)
         )
-        _LOGGER.debug("Phản hồi gửi ảnh cho người dùng: %s", resp.text)
+        _LOGGER.debug("Phản hồi gửi ảnh cho người dùng: %s", resp.status_code)
         await show_result_notification(hass, "gửi ảnh cho người dùng", resp)
         try:
             return resp.json()
@@ -515,13 +517,13 @@ async def async_send_image_to_user_service(hass, call, zalo_login):
             return {"text": resp.text}
 
     except Exception as e:
-        _LOGGER.error("Lỗi trong async_send_image_to_user: %s", e)
+        _LOGGER.error("Lỗi trong async_send_image_to_user: %s", safe_text(e))
         await show_result_notification(hass, "gửi ảnh cho người dùng", None, error=str(e))
         return {"error": str(e)}
 
 async def async_send_image_to_group_service(hass, call, zalo_login):
     """Dịch vụ gửi ảnh cho nhóm."""
-    _LOGGER.debug("Dịch vụ async_send_image_to_group được gọi với: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_image_to_group được gọi với: %s", payload_summary(call.data))
     try:
         image_path = call.data["image_path"]
         if image_path.startswith("http"):
@@ -542,13 +544,13 @@ async def async_send_image_to_group_service(hass, call, zalo_login):
                     if public_url.startswith("/local/"):
                         public_url = f"{zalo_server}{public_url.replace('/local', '')}"
                 else:
-                    _LOGGER.debug(f"Sử dụng máy chủ HTTP tạm thời để phục vụ ảnh: {image_path}")
+                    _LOGGER.debug("Serving local media over a temporary HTTP endpoint")
                     public_url = await hass.async_add_executor_job(
                         serve_file_temporarily, image_path, 90  # 90 giây là đủ để gửi
                     )
             except Exception as e:
                 error_msg = f"Lỗi khi xử lý ảnh: {str(e)}"
-                _LOGGER.error(error_msg)
+                _LOGGER.error("Không thể xử lý file media: %s", safe_text(error_msg))
                 await show_result_notification(hass, "gửi ảnh cho nhóm", None, error=error_msg)
                 return {"error": error_msg}
         payload = {
@@ -561,14 +563,14 @@ async def async_send_image_to_group_service(hass, call, zalo_login):
         resp = await hass.async_add_executor_job(
             lambda: session.post(f"{zalo_server}/api/sendImageToGroupByAccount", json=payload)
         )
-        _LOGGER.debug("Phản hồi gửi ảnh cho nhóm: %s", resp.text)
+        _LOGGER.debug("Phản hồi gửi ảnh cho nhóm: %s", resp.status_code)
         await show_result_notification(hass, "gửi ảnh cho nhóm", resp)
         try:
             return resp.json()
         except ValueError:
             return {"text": resp.text}
     except Exception as e:
-        _LOGGER.error("Lỗi trong async_send_image_to_group: %s", e)
+        _LOGGER.error("Lỗi trong async_send_image_to_group: %s", safe_text(e))
         await show_result_notification(hass, "gửi ảnh cho nhóm", None, error=str(e))
         return {"error": str(e)}
 
@@ -586,7 +588,7 @@ async def _prepare_multi_image_urls(hass, image_paths):
                 result.append(image_path)
                 continue
             if not await _async_is_file(hass, image_path):
-                _LOGGER.warning("Không tìm thấy tệp ảnh: %s, bỏ qua", image_path)
+                _LOGGER.warning("Không tìm thấy tệp ảnh: %s, bỏ qua", '[redacted-path]')
                 continue
             public_url = await hass.async_add_executor_job(copy_to_public, image_path, zalo_server)
             if public_url:
@@ -605,7 +607,7 @@ async def _prepare_multi_image_urls(hass, image_paths):
             local_positions.append(index)
             local_files.append(image_path)
         else:
-            _LOGGER.warning("Không tìm thấy tệp ảnh: %s, bỏ qua", image_path)
+            _LOGGER.warning("Không tìm thấy tệp ảnh: %s, bỏ qua", '[redacted-path]')
 
     if local_files:
         urls = await hass.async_add_executor_job(serve_files_temporarily, local_files, 120)
@@ -617,7 +619,7 @@ async def _prepare_multi_image_urls(hass, image_paths):
 
 async def async_send_images_to_user_service(hass, call, zalo_login):
     """Dịch vụ gửi nhiều ảnh cho người dùng."""
-    _LOGGER.debug("Dịch vụ async_send_images_to_user được gọi với: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_images_to_user được gọi với: %s", payload_summary(call.data))
     try:
         processed_paths = await _prepare_multi_image_urls(
             hass, call.data["image_paths"].split(",")
@@ -643,14 +645,14 @@ async def async_send_images_to_user_service(hass, call, zalo_login):
         except ValueError:
             return {"text": resp.text}
     except Exception as err:
-        _LOGGER.error("Lỗi trong async_send_images_to_user: %s", err, exc_info=True)
+        _LOGGER.error("Lỗi trong async_send_images_to_user: %s", safe_text(err), exc_info=False)
         await show_result_notification(hass, "gửi nhiều ảnh cho người dùng", None, error=str(err))
         return {"error": str(err)}
 
 
 async def async_send_images_to_group_service(hass, call, zalo_login):
     """Dịch vụ gửi nhiều ảnh cho nhóm."""
-    _LOGGER.debug("Dịch vụ async_send_images_to_group được gọi với: %s", call.data)
+    _LOGGER.debug("Dịch vụ async_send_images_to_group được gọi với: %s", payload_summary(call.data))
     try:
         processed_paths = await _prepare_multi_image_urls(
             hass, call.data["image_paths"].split(",")
@@ -676,7 +678,7 @@ async def async_send_images_to_group_service(hass, call, zalo_login):
         except ValueError:
             return {"text": resp.text}
     except Exception as err:
-        _LOGGER.error("Lỗi trong async_send_images_to_group: %s", err, exc_info=True)
+        _LOGGER.error("Lỗi trong async_send_images_to_group: %s", safe_text(err), exc_info=False)
         await show_result_notification(hass, "gửi nhiều ảnh cho nhóm", None, error=str(err))
         return {"error": str(err)}
 

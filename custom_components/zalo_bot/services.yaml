@@ -1,4 +1,5 @@
 send_message:
+  name: "Send Message"
   description: Gửi tin nhắn Zalo
   fields:
     message:
@@ -60,6 +61,7 @@ send_message:
       selector:
         object: null
 send_file:
+  name: "Send File"
   description: Gửi một file bất kỳ qua URL hoặc từ đường dẫn cục bộ.
   fields:
     file_path_or_url:
@@ -122,6 +124,7 @@ send_file:
           - label: 1 giờ (chạy trước 1 phút)
             value: 1h
 send_image:
+  name: "Send Image"
   description: Gửi ảnh Zalo
   fields:
     image_path:
@@ -184,9 +187,11 @@ send_image:
           - label: 1 giờ (chạy trước 1 phút)
             value: 1h
 get_logged_accounts:
+  name: "Get Logged Accounts"
   description: Lấy danh sách tài khoản Zalo đã login
   fields: {}
 get_account_details:
+  name: "Get Account Details"
   description: Lấy chi tiết một tài khoản Zalo
   fields:
     own_id:
@@ -196,6 +201,7 @@ get_account_details:
       selector:
         text: {}
 find_user:
+  name: "Find User"
   description: Tìm user bằng số điện thoại
   fields:
     phone:
@@ -225,6 +231,7 @@ find_user:
           - '240'
           - '360'
 get_user_info:
+  name: "Get User Info"
   description: Lấy thông tin user
   fields:
     user_id:
@@ -254,6 +261,7 @@ get_user_info:
           - '240'
           - '360'
 send_friend_request:
+  name: "Send Friend Request"
   description: Gửi lời mời kết bạn
   fields:
     user_id:
@@ -275,6 +283,7 @@ send_friend_request:
       selector:
         text: {}
 create_group:
+  name: "Create Group"
   description: Tạo group mới
   fields:
     members:
@@ -304,6 +313,7 @@ create_group:
       selector:
         text: {}
 get_group_info:
+  name: "Get Group Info"
   description: Lấy info group
   fields:
     group_id:
@@ -319,6 +329,7 @@ get_group_info:
       selector:
         text: {}
 add_user_to_group:
+  name: "Add User To Group"
   description: Thêm thành viên vào group
   fields:
     group_id:
@@ -340,6 +351,7 @@ add_user_to_group:
       selector:
         text: {}
 remove_user_from_group:
+  name: "Remove User From Group"
   description: Xóa thành viên khỏi group
   fields:
     group_id:
@@ -361,6 +373,7 @@ remove_user_from_group:
       selector:
         text: {}
 send_image_to_user:
+  name: "Send Image To User"
   description: Gửi 1 ảnh đến user
   fields:
     image_path:
@@ -406,6 +419,7 @@ send_image_to_user:
           - label: 1 giờ (chạy trước 1 phút)
             value: 1h
 send_images_to_user:
+  name: "Send Images To User"
   description: Gửi nhiều ảnh đến user
   fields:
     image_paths:
@@ -451,6 +465,7 @@ send_images_to_user:
           - label: 1 giờ (chạy trước 1 phút)
             value: 1h
 send_image_to_group:
+  name: "Send Image To Group"
   description: Gửi 1 ảnh đến group
   fields:
     image_path:
@@ -496,6 +511,7 @@ send_image_to_group:
           - label: 1 giờ (chạy trước 1 phút)
             value: 1h
 send_images_to_group:
+  name: "Send Images To Group"
   description: Gửi nhiều ảnh đến group
   fields:
     image_paths:
@@ -541,9 +557,11 @@ send_images_to_group:
           - label: 1 giờ (chạy trước 1 phút)
             value: 1h
 get_account_webhooks:
+  name: "Get Account Webhooks"
   description: Lấy tất cả config webhook
   fields: {}
 get_account_webhook:
+  name: "Get Account Webhook"
   description: Lấy config webhook cho account
   fields:
     own_id:
@@ -553,6 +571,7 @@ get_account_webhook:
       selector:
         text: {}
 set_account_webhook:
+  name: "Set Account Webhook"
   description: Cập nhật config webhook
   fields:
     own_id:
@@ -583,6 +602,7 @@ set_account_webhook:
       selector:
         text: {}
 delete_account_webhook:
+  name: "Delete Account Webhook"
   description: Xóa config webhook
   fields:
     own_id:
@@ -592,9 +612,11 @@ delete_account_webhook:
       selector:
         text: {}
 get_proxies:
+  name: "Get Proxies"
   description: Lấy danh sách proxy
   fields: {}
 add_proxy:
+  name: "Add Proxy"
   description: Thêm proxy mới
   fields:
     proxy_url:
@@ -604,6 +626,7 @@ add_proxy:
       selector:
         text: {}
 remove_proxy:
+  name: "Remove Proxy"
   description: Xóa proxy
   fields:
     proxy_url:
@@ -613,6 +636,7 @@ remove_proxy:
       selector:
         text: {}
 accept_friend_request:
+  name: "Accept Friend Request"
   description: Chấp nhận lời mời kết bạn từ một người dùng
   fields:
     user_id:
@@ -628,6 +652,7 @@ accept_friend_request:
       selector:
         text: null
 block_user:
+  name: "Block User"
   description: Chặn một người dùng
   fields:
     user_id:
@@ -643,6 +668,7 @@ block_user:
       selector:
         text: null
 unblock_user:
+  name: "Unblock User"
   description: Bỏ chặn một người dùng
   fields:
     user_id:
@@ -658,6 +684,7 @@ unblock_user:
       selector:
         text: null
 send_sticker:
+  name: "Send Sticker"
   description: Gửi sticker
   fields:
     sticker_id:
@@ -690,6 +717,7 @@ send_sticker:
           - label: Group
             value: '1'
 undo_message:
+  name: "Undo Message"
   description: Thu hồi tin nhắn đã gửi
   fields:
     msg_id:
@@ -728,6 +756,7 @@ undo_message:
           - label: Group
             value: '1'
 create_reminder:
+  name: "Create Reminder"
   description: Tạo nhắc nhở mới
   fields:
     title:
@@ -772,6 +801,7 @@ create_reminder:
         text: null
 
 remove_reminder:
+  name: "Remove Reminder"
   description: Xóa nhắc nhở
   fields:
     reminder_id:
@@ -804,6 +834,7 @@ remove_reminder:
           - label: Group
             value: '1'
 change_group_name:
+  name: "Change Group Name"
   description: Đổi tên nhóm
   fields:
     group_id:
@@ -825,6 +856,7 @@ change_group_name:
       selector:
         text: null
 change_group_avatar:
+  name: "Change Group Avatar"
   description: Đổi ảnh đại diện nhóm
   fields:
     group_id:
@@ -846,6 +878,7 @@ change_group_avatar:
       selector:
         text: null
 send_voice:
+  name: "Send Voice"
   description: Gửi tin nhắn thoại
   fields:
     voice_path:
@@ -902,6 +935,7 @@ send_voice:
           - label: 1 giờ (chạy trước 1 phút)
             value: 1h
 get_all_friends:
+  name: "Get All Friends"
   description: Lấy danh sách tất cả bạn bè
   fields:
     account_selection:
@@ -941,6 +975,7 @@ get_all_friends:
           max: 1000000
           mode: box
 get_received_friend_requests:
+  name: "Get Received Friend Requests"
   description: Lấy danh sách lời mời kết bạn đã nhận
   fields:
     account_selection:
@@ -950,6 +985,7 @@ get_received_friend_requests:
       selector:
         text: null
 get_sent_friend_requests:
+  name: "Get Sent Friend Requests"
   description: Lấy danh sách lời mời kết bạn đã gửi
   fields:
     account_selection:
@@ -959,6 +995,7 @@ get_sent_friend_requests:
       selector:
         text: null
 undo_friend_request:
+  name: "Undo Friend Request"
   description: Thu hồi lời mời kết bạn đã gửi
   fields:
     friend_id:
@@ -974,6 +1011,7 @@ undo_friend_request:
       selector:
         text: null
 remove_friend:
+  name: "Remove Friend"
   description: Hủy kết bạn với một người dùng
   fields:
     friend_id:
@@ -989,6 +1027,7 @@ remove_friend:
       selector:
         text: null
 change_friend_alias:
+  name: "Change Friend Alias"
   description: Thay đổi biệt danh của một người bạn
   fields:
     friend_id:
@@ -1010,6 +1049,7 @@ change_friend_alias:
       selector:
         text: null
 remove_friend_alias:
+  name: "Remove Friend Alias"
   description: Xóa biệt danh của một người bạn
   fields:
     friend_id:
@@ -1025,6 +1065,7 @@ remove_friend_alias:
       selector:
         text: null
 get_all_groups:
+  name: "Get All Groups"
   description: Lấy danh sách tất cả nhóm đã tham gia
   fields:
     account_selection:
@@ -1034,6 +1075,7 @@ get_all_groups:
       selector:
         text: null
 get_group_chat_history:
+  name: "Get Group Chat History"
   description: Lấy lịch sử tin nhắn nhóm đã được Zalo Server lưu cục bộ
   fields:
     group_id:
@@ -1059,6 +1101,7 @@ get_group_chat_history:
       selector:
         text: null
 add_group_deputy:
+  name: "Add Group Deputy"
   description: Thêm phó nhóm
   fields:
     group_id:
@@ -1080,6 +1123,7 @@ add_group_deputy:
       selector:
         text: null
 remove_group_deputy:
+  name: "Remove Group Deputy"
   description: Xóa phó nhóm
   fields:
     group_id:
@@ -1101,6 +1145,7 @@ remove_group_deputy:
       selector:
         text: null
 change_group_owner:
+  name: "Change Group Owner"
   description: Chuyển quyền sở hữu nhóm
   fields:
     group_id:
@@ -1122,6 +1167,7 @@ change_group_owner:
       selector:
         text: null
 disperse_group:
+  name: "Disperse Group"
   description: Giải tán nhóm
   fields:
     group_id:
@@ -1137,6 +1183,7 @@ disperse_group:
       selector:
         text: null
 enable_group_link:
+  name: "Enable Group Link"
   description: Kích hoạt và lấy link tham gia nhóm
   fields:
     group_id:
@@ -1152,6 +1199,7 @@ enable_group_link:
       selector:
         text: null
 disable_group_link:
+  name: "Disable Group Link"
   description: Vô hiệu hóa link tham gia nhóm
   fields:
     group_id:
@@ -1167,6 +1215,7 @@ disable_group_link:
       selector:
         text: null
 join_group:
+  name: "Join Group"
   description: Tham gia nhóm bằng link mời
   fields:
     link:
@@ -1182,6 +1231,7 @@ join_group:
       selector:
         text: null
 leave_group:
+  name: "Leave Group"
   description: Rời khỏi nhóm
   fields:
     group_id:
@@ -1203,6 +1253,7 @@ leave_group:
       selector:
         text: null
 update_profile:
+  name: "Update Profile"
   description: Cập nhật thông tin cá nhân
   fields:
     name:
@@ -1241,6 +1292,7 @@ update_profile:
       selector:
         object: null
 update_settings:
+  name: "Update Settings"
   description: Cập nhật cài đặt riêng tư
   fields:
     setting_type:
@@ -1274,6 +1326,7 @@ update_settings:
       selector:
         text: null
 set_mute:
+  name: "Set Mute"
   description: Tắt thông báo cho cuộc trò chuyện
   fields:
     thread_id:
@@ -1313,6 +1366,7 @@ set_mute:
           - label: Nhóm
             value: group
 set_pinned_conversation:
+  name: "Set Pinned Conversation"
   description: Ghim hoặc bỏ ghim cuộc trò chuyện
   fields:
     thread_id:
@@ -1343,6 +1397,7 @@ set_pinned_conversation:
           - label: Nhóm
             value: group
 get_unread_mark:
+  name: "Get Unread Mark"
   description: Lấy danh sách các cuộc trò chuyện được đánh dấu là chưa đọc
   fields:
     account_selection:
@@ -1352,6 +1407,7 @@ get_unread_mark:
       selector:
         text: null
 add_unread_mark:
+  name: "Add Unread Mark"
   description: Đánh dấu một cuộc trò chuyện là chưa đọc
   fields:
     thread_id:
@@ -1377,6 +1433,7 @@ add_unread_mark:
       selector:
         text: null
 remove_unread_mark:
+  name: "Remove Unread Mark"
   description: Bỏ đánh dấu chưa đọc cho một cuộc trò chuyện
   fields:
     thread_id:
@@ -1402,6 +1459,7 @@ remove_unread_mark:
       selector:
         text: null
 delete_chat:
+  name: "Delete Chat"
   description: Xóa một cuộc trò chuyện khỏi danh sách
   fields:
     thread_id:
@@ -1432,6 +1490,7 @@ delete_chat:
       selector:
         text: null
 get_archived_chat_list:
+  name: "Get Archived Chat List"
   description: Lấy danh sách các cuộc trò chuyện đã được lưu trữ
   fields:
     account_selection:
@@ -1441,6 +1500,7 @@ get_archived_chat_list:
       selector:
         text: null
 get_auto_delete_chat:
+  name: "Get Auto Delete Chat"
   description: Lấy danh sách các cuộc trò chuyện đang bật tự động xóa tin nhắn
   fields:
     account_selection:
@@ -1450,6 +1510,7 @@ get_auto_delete_chat:
       selector:
         text: null
 update_auto_delete_chat:
+  name: "Update Auto Delete Chat"
   description: Bật/tắt chế độ tự động xóa tin nhắn
   fields:
     thread_id:
@@ -1490,6 +1551,7 @@ update_auto_delete_chat:
       selector:
         text: null
 get_hidden_conversations:
+  name: "Get Hidden Conversations"
   description: Lấy danh sách các cuộc trò chuyện đang bị ẩn bằng mã PIN
   fields:
     account_selection:
@@ -1499,6 +1561,7 @@ get_hidden_conversations:
       selector:
         text: null
 set_hidden_conversations:
+  name: "Set Hidden Conversations"
   description: Ẩn hoặc bỏ ẩn một cuộc trò chuyện
   fields:
     thread_id:
@@ -1529,6 +1592,7 @@ set_hidden_conversations:
       selector:
         text: null
 update_hidden_convers_pin:
+  name: "Update Hidden Convers Pin"
   description: Đặt hoặc thay đổi mã PIN cho các cuộc trò chuyện ẩn
   fields:
     pin:
@@ -1544,6 +1608,7 @@ update_hidden_convers_pin:
       selector:
         text: null
 reset_hidden_convers_pin:
+  name: "Reset Hidden Convers Pin"
   description: Gỡ bỏ mã PIN cho các cuộc trò chuyện ẩn
   fields:
     account_selection:
@@ -1553,6 +1618,7 @@ reset_hidden_convers_pin:
       selector:
         text: null
 get_mute:
+  name: "Get Mute"
   description: Lấy danh sách các cuộc trò chuyện đang bị tắt thông báo
   fields:
     account_selection:
@@ -1562,6 +1628,7 @@ get_mute:
       selector:
         text: null
 get_pin_conversations:
+  name: "Get Pin Conversations"
   description: Lấy danh sách các cuộc trò chuyện đã được ghim
   fields:
     account_selection:
@@ -1571,6 +1638,7 @@ get_pin_conversations:
       selector:
         text: null
 add_reaction:
+  name: "Add Reaction"
   description: Thả cảm xúc vào một tin nhắn
   fields:
     icon:
@@ -1672,6 +1740,7 @@ add_reaction:
       selector:
         text: null
 delete_message:
+  name: "Delete Message"
   description: Xóa một tin nhắn (chỉ ở phía mình)
   fields:
     thread_id:
@@ -1720,6 +1789,7 @@ delete_message:
       selector:
         text: null
 forward_message:
+  name: "Forward Message"
   description: Chuyển tiếp một tin nhắn
   fields:
     message:
@@ -1750,6 +1820,7 @@ forward_message:
           - label: Nhóm
             value: group
 parse_link:
+  name: "Parse Link"
   description: Phân tích link để lấy thông tin preview
   fields:
     link:
@@ -1765,6 +1836,7 @@ parse_link:
       selector:
         text: null
 send_card:
+  name: "Send Card"
   description: Gửi danh thiếp của một người dùng
   fields:
     thread_id:
@@ -1796,6 +1868,7 @@ send_card:
       selector:
         text: null
 send_link:
+  name: "Send Link"
   description: Gửi một tin nhắn chứa liên kết có preview
   fields:
     thread_id:
@@ -1838,6 +1911,7 @@ send_link:
       selector:
         text: null
 get_stickers:
+  name: "Get Stickers"
   description: Tìm kiếm sticker theo từ khóa
   fields:
     query:
@@ -1853,6 +1927,7 @@ get_stickers:
       selector:
         text: null
 get_stickers_detail:
+  name: "Get Sticker Details"
   description: Lấy chi tiết một hoặc nhiều sticker theo ID
   fields:
     sticker_album:
@@ -1868,6 +1943,7 @@ get_stickers_detail:
       selector:
         text: null
 send_video:
+  name: "Send Video"
   description: Gửi video qua URL hoặc từ đường dẫn cục bộ
   fields:
     thread_id:
@@ -1954,6 +2030,7 @@ send_video:
           - label: 1 giờ (chạy trước 1 phút)
             value: 1h
 create_note_group:
+  name: "Create Note Group"
   description: Tạo ghi chú mới trong nhóm
   fields:
     group_id:
@@ -1979,6 +2056,7 @@ create_note_group:
       selector:
         text: null
 edit_note_group:
+  name: "Edit Note Group"
   description: Chỉnh sửa ghi chú trong nhóm
   fields:
     group_id:
@@ -2005,6 +2083,7 @@ edit_note_group:
       selector:
         text: null
 get_list_board:
+  name: "Get List Board"
   description: Lấy danh sách các mục trên bảng tin của nhóm
   fields:
     group_id:
@@ -2036,6 +2115,7 @@ get_list_board:
       selector:
         text: null
 create_poll:
+  name: "Create Poll"
   description: Tạo một cuộc bình chọn trong nhóm
   fields:
     group_id:
@@ -2068,6 +2148,7 @@ create_poll:
       selector:
         text: null
 get_poll_detail:
+  name: "Get Poll Detail"
   description: Lấy thông tin chi tiết của một cuộc bình chọn
   fields:
     poll_id:
@@ -2083,6 +2164,7 @@ get_poll_detail:
       selector:
         text: null
 lock_poll:
+  name: "Lock Poll"
   description: Khóa một cuộc bình chọn
   fields:
     poll_id:
@@ -2098,6 +2180,7 @@ lock_poll:
       selector:
         text: null
 edit_reminder:
+  name: "Edit Reminder"
   description: Chỉnh sửa một nhắc hẹn
   fields:
     thread_id:
@@ -2135,6 +2218,7 @@ edit_reminder:
       selector:
         text: null
 get_reminder:
+  name: "Get Reminder"
   description: Lấy thông tin chi tiết của một nhắc hẹn
   fields:
     reminder_id:
@@ -2150,6 +2234,7 @@ get_reminder:
       selector:
         text: null
 get_list_reminder:
+  name: "Get List Reminder"
   description: Lấy danh sách các nhắc hẹn trong một cuộc trò chuyện
   fields:
     thread_id:
@@ -2191,6 +2276,7 @@ get_list_reminder:
           - label: Nhóm
             value: group
 get_reminder_responses:
+  name: "Get Reminder Responses"
   description: Lấy danh sách phản hồi cho một nhắc hẹn
   fields:
     reminder_id:
@@ -2206,6 +2292,7 @@ get_reminder_responses:
       selector:
         text: null
 add_quick_message:
+  name: "Add Quick Message"
   description: Thêm một tin nhắn nhanh mới
   fields:
     keyword:
@@ -2227,6 +2314,7 @@ add_quick_message:
       selector:
         text: null
 get_quick_message:
+  name: "Get Quick Message"
   description: Lấy danh sách tin nhắn nhanh
   fields:
     account_selection:
@@ -2236,6 +2324,7 @@ get_quick_message:
       selector:
         text: null
 remove_quick_message:
+  name: "Remove Quick Message"
   description: Xóa tin nhắn nhanh
   fields:
     item_ids:
@@ -2251,6 +2340,7 @@ remove_quick_message:
       selector:
         text: null
 update_quick_message:
+  name: "Update Quick Message"
   description: Cập nhật tin nhắn nhanh
   fields:
     item_id:
@@ -2278,6 +2368,7 @@ update_quick_message:
       selector:
         text: null
 get_labels:
+  name: "Get Labels"
   description: Lấy danh sách các nhãn
   fields:
     account_selection:
@@ -2287,6 +2378,7 @@ get_labels:
       selector:
         text: null
 block_view_feed:
+  name: "Block View Feed"
   description: Chặn/bỏ chặn một người bạn xem nhật ký
   fields:
     user_id:
@@ -2307,6 +2399,7 @@ block_view_feed:
       selector:
         text: null
 change_account_avatar:
+  name: "Change Account Avatar"
   description: Thay đổi ảnh đại diện
   fields:
     avatar_source:
@@ -2322,6 +2415,7 @@ change_account_avatar:
       selector:
         text: null
 get_avatar_list:
+  name: "Get Avatar List"
   description: Lấy danh sách các ảnh đại diện đã sử dụng
   fields:
     account_selection:
@@ -2348,6 +2442,7 @@ get_avatar_list:
         number:
           min: 1
 last_online:
+  name: "Last Online"
   description: Xem thời gian hoạt động cuối cùng của một người dùng
   fields:
     user_id:
@@ -2363,6 +2458,7 @@ last_online:
       selector:
         text: null
 send_typing_event:
+  name: "Send Typing Event"
   description: Gửi thông báo đang soạn tin nhắn
   fields:
     thread_id:
@@ -2403,6 +2499,7 @@ get_login_qr:
   fields: {}
 
 get_scheduled_recalls:
+  name: "Get scheduled message recalls"
   description: Xem trạng thái các lịch thu hồi tin nhắn (đã lên lịch, thiếu cliMsgId, được SDK xác nhận, thất bại). Không gửi tin nhắn.
   fields:
     account_selection:
@@ -2422,6 +2519,7 @@ get_scheduled_recalls:
           mode: box
 
 create_bank_account:
+  name: "Add bank account"
   description: "Thêm tài khoản ngân hàng liên kết Zalo (zca-js 2.2.0)."
   fields:
     account_selection:
@@ -2446,6 +2544,7 @@ create_bank_account:
         text: null
 
 update_bank_account:
+  name: "Update bank account"
   description: "Cập nhật tài khoản ngân hàng liên kết (zca-js 2.2.0)."
   fields:
     account_selection:
@@ -2475,6 +2574,7 @@ update_bank_account:
         text: null
 
 delete_bank_account:
+  name: "Delete bank account"
   description: "Xóa tài khoản ngân hàng liên kết (zca-js 2.2.0)."
   fields:
     account_selection:
@@ -2494,6 +2594,7 @@ delete_bank_account:
         boolean: null
 
 get_list_bank:
+  name: "List banks"
   description: "Danh sách ngân hàng hỗ trợ (zca-js 2.2.0)."
   fields:
     account_selection:
@@ -2503,6 +2604,7 @@ get_list_bank:
         text: null
 
 get_list_bank_account:
+  name: "List linked bank accounts"
   description: "Danh sách tài khoản ngân hàng đã liên kết (zca-js 2.2.0)."
   fields:
     account_selection:
@@ -2522,6 +2624,7 @@ get_list_bank_account:
         number: null
 
 get_list_device:
+  name: "List linked devices"
   description: "Lấy danh sách thiết bị liên kết Zalo (dữ liệu nhạy cảm)."
   fields:
     account_selection:
@@ -2531,6 +2634,7 @@ get_list_device:
         text: null
 
 lost_focus:
+  name: "Report lost focus"
   description: "Gửi thông báo ứng dụng mất focus (zca-js 2.2.0)."
   fields:
     account_selection:
@@ -2540,6 +2644,7 @@ lost_focus:
         text: null
 
 register_catalog:
+  name: "Set catalog registration"
   description: "Bật hoặc tắt đăng ký catalog (zca-js 2.2.0)."
   fields:
     account_selection:
@@ -2554,6 +2659,7 @@ register_catalog:
         boolean: null
 
 scan_url:
+  name: "Scan URL through Zalo"
   description: "Kiểm tra URL bằng API scanURL của Zalo (không phải bộ quét bảo mật độc lập)."
   fields:
     account_selection:
