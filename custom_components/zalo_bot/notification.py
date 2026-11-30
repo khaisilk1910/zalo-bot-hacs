@@ -2,6 +2,8 @@
 import logging
 import re
 
+from .diagnostics import safe_text
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -33,7 +35,7 @@ async def show_result_notification(hass, service_name, resp, error=None):
         # Nếu thông báo bị tắt, chỉ ghi log và không hiển thị thông báo
         if not notifications_enabled:
             if error:
-                _LOGGER.debug(f"Thông báo bị tắt. Lỗi khi thực hiện {service_name}: {str(error)}")
+                _LOGGER.debug("Thông báo bị tắt. Lỗi khi thực hiện %s: %s", service_name, safe_text(error))
             elif resp:
                 _LOGGER.debug("Thông báo kết quả của %s đã tắt.", service_name)
             return
@@ -43,7 +45,7 @@ async def show_result_notification(hass, service_name, resp, error=None):
                 "persistent_notification",
                 "create",
                 {
-                    "message": f"Lỗi khi thực hiện {service_name}: {str(error)}",
+                    "message": f"Lỗi khi thực hiện {service_name}: {safe_text(error)}",
                     "title": f"Zalo Bot - Lỗi {service_name}",
                     "notification_id": _notification_id(service_name, "error")
                 }
@@ -104,13 +106,7 @@ async def show_result_notification(hass, service_name, resp, error=None):
                 if not details and isinstance(data, list) and len(data) > 0:
                     details.append(f"Tìm thấy {len(data)} kết quả")
 
-                # Nếu vẫn không có chi tiết cụ thể, thử lấy các giá trị đơn giản
-                if not details and isinstance(data, dict):
-                    count = 0
-                    for key, value in data.items():
-                        if count < 5 and isinstance(value, (str, int, float, bool)):
-                            details.append(f"{key}: {value}")
-                            count += 1
+                # Do not blindly expose arbitrary response keys such as token, cookie or secret.
 
                 message = "\n".join(details) if details else "Thành công"
 
@@ -139,15 +135,15 @@ async def show_result_notification(hass, service_name, resp, error=None):
                     }
                 )
         except Exception as e:
-            _LOGGER.error("Lỗi khi tạo thông báo: %s", e)
+            _LOGGER.error("Lỗi khi tạo thông báo: %s", safe_text(e))
             await hass.services.async_call(
                 "persistent_notification",
                 "create",
                 {
-                    "message": f"Lỗi khi hiển thị kết quả: {str(e)}",
+                    "message": f"Lỗi khi hiển thị kết quả: {safe_text(e)}",
                     "title": "Zalo Bot - Lỗi hiển thị",
                     "notification_id": "zalo_bot_notification_error"
                 }
             )
     except Exception as e:
-        _LOGGER.error("Lỗi trong show_result_notification: %s", e)
+        _LOGGER.error("Lỗi trong show_result_notification: %s", safe_text(e))

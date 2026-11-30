@@ -210,6 +210,7 @@ class TimeoutSession(requests.Session):
                     f"{self.server}/api/login",
                     json={"username": self.username, "password": self.password},
                     timeout=(3.0, 8.0),
+                    allow_redirects=False,
                 )
             except requests.RequestException as err:
                 log_event(logging.ERROR, 'auth.transport_failed', error_type=type(err).__name__, error=safe_text(err))
@@ -299,6 +300,7 @@ class TimeoutSession(requests.Session):
         # Tight connect timeout; preserve a longer read timeout for media/actions.
         is_text_send = target_path_is_text_send(str(url))
         kwargs.setdefault("timeout", (3.0, 25.0) if is_text_send else (3.0, 60.0))
+        kwargs.setdefault("allow_redirects", False)
         target = str(url)
         is_login = target.rstrip("/") == f"{self.server}/api/login"
         target_parts = urlsplit(target)
@@ -589,6 +591,35 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     return True
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Move legacy connection options to entry.data without losing credentials.
+
+    Old options flows stored server/username/password inside options; HA's
+    reconfigure flow now owns those values in data. This is an in-memory entry
+    migration with no network I/O and no blocking filesystem access.
+    """
+    if entry.version > 2:
+        raise ConfigEntryError(f"Zalo Bot config version {entry.version} is unsupported")
+    if entry.version == 2:
+        return
+
+    old_version = entry.version
+    data = dict(entry.data)
+    options = dict(entry.options)
+    for key in (CONF_ZALO_SERVER, CONF_USERNAME, CONF_PASSWORD):
+        if key in options:
+            data[key] = options.pop(key)
+    if CONF_ENABLE_NOTIFICATIONS in options:
+        data.pop(CONF_ENABLE_NOTIFICATIONS, None)
+    else:
+        options[CONF_ENABLE_NOTIFICATIONS] = data.pop(
+            CONF_ENABLE_NOTIFICATIONS, DEFAULT_ENABLE_NOTIFICATIONS
+        )
+
+    hass.config_entries.async_update_entry(entry, data=data, options=options, version=2)
+    log_event(logging.INFO, "config.migration_complete", old_version=old_version, new_version=2)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Set up Zalo Bot from a config entry."""
     hass.data.setdefault(DOMAIN, {})
@@ -660,7 +691,9 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
             enabled = bool(updated.get(CONF_ENABLE_NOTIFICATIONS, DEFAULT_ENABLE_NOTIFICATIONS))
             previous[CONF_ENABLE_NOTIFICATIONS] = enabled
             async_dispatcher_send(hass, SIGNAL_NOTIFICATION_TOGGLE, enabled)
+            log_event(logging.INFO, "config.preferences_applied", notifications_enabled=enabled)
             return
+    log_event(logging.INFO, "config.connection_updated", entry_id_hash=fingerprint(entry.entry_id))
     await hass.config_entries.async_reload(entry.entry_id)
 
 
@@ -689,9 +722,7 @@ def _reset_clients(hass: HomeAssistant) -> None:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Unload platforms and release the HTTP session outside the event loop."""
     log_event(logging.INFO, 'integration.unload_start')
-    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        log_event(logging.ERROR, 'integration.unload_failed')
-        raise ConfigEntryError('Không thể dỡ các nền tảng Zalo Bot')
+    await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
 
     hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     coordinators = hass.data.get(DOMAIN, {}).get('_coordinators')

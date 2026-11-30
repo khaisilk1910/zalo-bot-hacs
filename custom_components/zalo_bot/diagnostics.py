@@ -76,6 +76,10 @@ async def async_get_config_entry_diagnostics(hass: Any, entry: Any) -> dict[str,
 
     config = {**entry.data, **entry.options}
     address = urlsplit(str(config.get(CONF_ZALO_SERVER, "")))
+    try:
+        port = address.port
+    except ValueError:
+        port = None
     coordinators = hass.data.get(DOMAIN, {}).get("_coordinators", {})
     coordinator = coordinators.get(entry.entry_id) if isinstance(coordinators, dict) else None
     status: dict[str, Any] = {"polling_started": False}
@@ -97,7 +101,7 @@ async def async_get_config_entry_diagnostics(hass: Any, entry: Any) -> dict[str,
         "server": {
             "protocol": address.scheme,
             "hostname_hash": fingerprint(address.hostname),
-            "port": address.port,
+            "port": port,
         },
         "username_hash": fingerprint(config.get(CONF_USERNAME)),
         "notifications_enabled": bool(config.get(CONF_ENABLE_NOTIFICATIONS, True)),

@@ -17,12 +17,27 @@
           "password": "Zalo Server administrator password.",
           "enable_notifications": "Show persistent notifications for service results."
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Zalo Server connection",
+        "description": "Update the server endpoint or admin credentials. Leave the password blank to retain it. Changes are saved only after validating the connection.",
+        "data": {
+          "zalo_server": "Zalo Server URL",
+          "username": "Username",
+          "password": "New password (optional)"
+        },
+        "data_description": {
+          "zalo_server": "HTTP(S) server origin with port if needed.",
+          "username": "Zalo Server administrator username.",
+          "password": "Leave empty to retain the saved password."
+        }
       }
     },
     "error": {
       "cannot_connect": "Cannot connect to Zalo Server.",
       "invalid_auth": "Invalid username or password.",
-      "invalid_url": "Invalid server URL or port."
+      "invalid_url": "Invalid server URL or port.",
+      "unknown": "Unexpected validation error. Check Home Assistant logs."
     },
     "abort": {
       "already_configured": "Zalo Bot is already configured."
@@ -32,25 +47,14 @@
     "step": {
       "init": {
         "title": "Zalo Bot options",
-        "description": "Update the Zalo Server address or login credentials.",
+        "description": "Adjust notifications. To edit the server URL or credentials, use Reconfigure for this integration.",
         "data": {
-          "zalo_server": "Zalo Server URL",
-          "username": "Username",
-          "password": "Password",
           "enable_notifications": "Enable result notifications"
         },
         "data_description": {
-          "zalo_server": "Full URL including http/https and a custom port when needed.",
-          "username": "Zalo Server administrator username.",
-          "password": "Leave blank to keep the existing password. Enter a new password only to change it.",
-          "enable_notifications": "Show persistent notifications for service results."
+          "enable_notifications": "Show notifications about Zalo Bot action results."
         }
       }
-    },
-    "error": {
-      "cannot_connect": "Cannot connect to Zalo Server.",
-      "invalid_auth": "Invalid username or password.",
-      "invalid_url": "Invalid server URL or port."
     }
   },
   "services": {

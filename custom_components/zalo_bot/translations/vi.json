@@ -17,12 +17,27 @@
           "password": "Mật khẩu quản trị của Zalo Server.",
           "enable_notifications": "Hiển thị persistent notification cho kết quả service."
         }
+      },
+      "reconfigure": {
+        "title": "Cấu hình lại kết nối Zalo Server",
+        "description": "Thay đổi địa chỉ hoặc tài khoản Zalo Server. Để trống mật khẩu để giữ nguyên; chỉ lưu sau khi kiểm tra kết nối thành công.",
+        "data": {
+          "zalo_server": "Địa chỉ Zalo Server",
+          "username": "Tên đăng nhập",
+          "password": "Mật khẩu mới (không bắt buộc)"
+        },
+        "data_description": {
+          "zalo_server": "Địa chỉ gốc http(s)://host:port.",
+          "username": "Tài khoản quản trị Zalo Server.",
+          "password": "Để trống để giữ mật khẩu hiện tại."
+        }
       }
     },
     "error": {
       "cannot_connect": "Không thể kết nối tới Zalo Server.",
       "invalid_auth": "Tên đăng nhập hoặc mật khẩu không đúng.",
-      "invalid_url": "Địa chỉ hoặc cổng Zalo Server không hợp lệ."
+      "invalid_url": "Địa chỉ hoặc cổng Zalo Server không hợp lệ.",
+      "unknown": "Xảy ra lỗi bất ngờ khi kiểm tra cấu hình. Xem nhật ký Home Assistant."
     },
     "abort": {
       "already_configured": "Zalo Bot đã được cấu hình."
@@ -32,25 +47,14 @@
     "step": {
       "init": {
         "title": "Tùy chọn Zalo Bot",
-        "description": "Cập nhật địa chỉ hoặc thông tin đăng nhập Zalo Server.",
+        "description": "Thay đổi tùy chọn thông báo. Để chỉnh địa chỉ máy chủ hoặc thông tin đăng nhập, sử dụng hành động Cấu hình lại (Reconfigure) của tích hợp.",
         "data": {
-          "zalo_server": "Địa chỉ Zalo Server",
-          "username": "Tên đăng nhập",
-          "password": "Mật khẩu",
           "enable_notifications": "Bật thông báo kết quả"
         },
         "data_description": {
-          "zalo_server": "URL đầy đủ gồm http/https và port nếu cần.",
-          "username": "Tài khoản quản trị Zalo Server.",
-          "password": "Để trống để giữ mật khẩu hiện tại; nhập mật khẩu mới nếu muốn thay đổi.",
-          "enable_notifications": "Hiển thị persistent notification cho kết quả service."
+          "enable_notifications": "Hiển thị thông báo cho kết quả chạy các action Zalo Bot."
         }
       }
-    },
-    "error": {
-      "cannot_connect": "Không thể kết nối tới Zalo Server.",
-      "invalid_auth": "Tên đăng nhập hoặc mật khẩu không đúng.",
-      "invalid_url": "Địa chỉ hoặc cổng Zalo Server không hợp lệ."
     }
   },
   "services": {
